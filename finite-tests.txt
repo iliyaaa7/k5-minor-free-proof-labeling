@@ -1,0 +1,3 @@
+V8 route check: PASS, ordered edges: 24
+V8 subgraph classification: PASS {'planar': 12636, 'V8': 1, 'V8-chord': 4} total 12641
+Congestion arithmetic: PASS, admissible transitions: 64

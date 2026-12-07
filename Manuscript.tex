@@ -1,0 +1,439 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=26mm]{geometry}
+\usepackage{microtype,enumitem,booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Ravesh and Tavakoli}\fancyhead[R]{\small Logarithmic certification of $K_5$-minor-freeness}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\home}{\operatorname{h}}
+\newcommand{\desc}{\operatorname{desc}}
+\newcommand{\Int}{\operatorname{int}}
+\newcommand{\Forb}{\operatorname{Forb}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\N}{\mathbb{N}}
+\hypersetup{pdftitle={Logarithmic Proof-Labeling for K5-Minor-Free Graphs},pdfauthor={Iliya Ravesh, Ali Tavakoli}}
+\title{\textbf{Logarithmic Proof-Labeling for\\ $K_5$-Minor-Free Graphs}\\[4pt]\large A congestion-controlled clique-sum construction}
+\author{\small Compiled by\\[3pt] Iliya Ravesh \quad Ali Tavakoli\\[2pt]{\small Corresponding contributor: Iliya Ravesh}}
+\date{6 December 2026\\[3pt]\small Research manuscript with a Lean 4 proof}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove that excluding a $K_5$ minor admits a deterministic one-round proof-labeling scheme with $O(\log(n+1))$ certificate bits per vertex. We normalize Wagner's decomposition into planar torsos and copies of the eight-vertex Wagner graph. In the normalized decomposition, virtual edges in triangular adhesions can be bypassed using real edges and virtual edges in two-vertex adhesions. A constant bound on record carriers lets each vertex simulate its torso verifiers from its one-hop neighborhood. The accompanying Lean 4 proof verifies both acceptance of short certificates on every legal input and rejection somewhere on every illegal input under arbitrary bit strings. It proves the structural and geometric steps used to construct the certificates, including planar gluing across a triangle and the unfolding of an arbitrary plane torso.
+\end{abstract}
+\section{Introduction and model}
+For a finite simple graph $G$, write $H\preceq G$ when $H$ is a minor of $G$. Equivalently, a model of $H$ is a collection of pairwise disjoint nonempty connected branch sets indexed by $V(H)$, with an edge between the sets for each edge of $H$. We consider the class $\Forb(K_5)=\{G:K_5\not\preceq G\}$.
+
+In a proof-labeling scheme (PLS), each vertex receives a finite binary certificate from an untrusted prover. In one round each vertex receives its neighbors' certificates, and a fixed deterministic verifier decides whether to accept. We assume unique integer identifiers in a polynomial-size range in the input size $n$, and unrestricted finite local computation. We include a copy of each vertex's identifier in its certificate, checked against its own actual identifier; thus identifiers need not be transmitted separately. There is no assumption that a vertex knows $n$. Completeness means that on every legal graph and allowed identifier assignment some certificates cause every vertex to accept. Soundness means that on every illegal graph, every certificate assignment causes at least one rejection. Soundness is required even for arbitrarily long malicious certificates. The size bound is on the maximum length of an honest certificate, not the total information received by a high-degree vertex. We use $\log(n+1)$ when including the case $n=1$.
+
+The existence of logarithmic certificates for $K_5$-minor-free graphs was asked in \cite{bfp}. A central difficulty is that clique-sums can delete edges of a separator clique; these edges cannot be used as communication links. Moreover, a vertex can appear in arbitrarily many bags of a decomposition. Our construction stores torso labels on the home vertices and uses a bounded number of connected record carriers for boundary labels.
+
+\begin{theorem}[Main result]\label{thm:main}
+There exists a deterministic one-round PLS for $\Forb(K_5)$ on connected $n$-vertex graphs with certificates of size $O(\log(n+1))$ bits per vertex.
+\end{theorem}
+For arbitrary finite graphs the same verifier can be used independently in each connected component: its certificates may use identifiers from the original graph and still have size $O(\log(n+1))$. Since $K_5$ is connected, this also certifies $\Forb(K_5)$ on disconnected graphs. The empty graph is accepted vacuously. The logarithmic lower bound for excluding a 2-connected minor \cite{bfp} makes the upper bound asymptotically optimal.
+
+\paragraph{External results.} The proof uses Wagner's clique-sum characterization \cite{wagner,wood,torso}, Kuratowski's characterization of planarity \cite{kuratowski}, elementary planar embedding facts, and the deterministic one-round logarithmic planarity PLS of \cite{planar}. The decomposition normalization, carrier construction and final verifier are proved below; the known planarity PLS is used as a black box, not claimed as a new result.
+
+\section{Decomposition notation and elementary facts}
+A tree-decomposition is a finite tree $T$ with bags $B_t\subseteq V(G)$, covering every vertex and edge of $G$, such that the nodes whose bags contain any fixed vertex induce a connected subtree. Root $T$ at $r$. For $t\ne r$ with parent $p(t)$, define
+\[
+ A_t=B_t\cap B_{p(t)},\qquad M_t=B_t\setminus A_t,\qquad
+ C_t=\left(\bigcup_{u\in\desc(t)}B_u\right)\setminus A_t.
+\]
+Descendants include $t$ itself; set $A_r=\varnothing$, $M_r=B_r$, $C_r=V(G)$. The \emph{torso} $\tau_t$ has vertex set $B_t$ and edge set consisting of $G[B_t]$ together with all pairs of distinct vertices in $A_t$ and in each child adhesion $A_c$. An edge not in $G$ is called virtual. All adhesions are cliques in the corresponding torsos. The \emph{adhesion bound} is $\max_t|A_t|$.
+
+For each vertex $v$, the connected nonempty set of bags containing $v$ has a unique closest node to the root, denoted $\home(v)$. Thus the margins partition $V(G)$, even if some margins are empty, and $v\in M_t$ if and only if $\home(v)=t$. In particular,
+\begin{equation}\label{eq:cones}
+ C_t=\bigsqcup_{u\in\desc(t)}M_u,\qquad
+ C_t=M_t\sqcup\bigsqcup_{c:p(c)=t}C_c.
+\end{equation}
+Every edge from $C_t$ to its complement has its exterior endpoint in $A_t$. Indeed, a vertex with home in the subtree of $t$ occurs only in that subtree; any edge incident to it is covered there, and a vertex occurring there and outside it belongs to $A_t$ by running intersection. In particular distinct child cones have no edges to one another. If $uv$ is a real edge, the home nodes of its endpoints are comparable, because a bag containing both is a common descendant of the homes. If $\home(u)$ is a strict ancestor of $\home(v)$, running intersection gives $u\in A_{\home(v)}$.
+
+\begin{definition}
+A rooted decomposition is \emph{sane} if each margin is nonempty, each $G[C_t]$ is connected, and each $a\in A_t$ has a real neighbor in $C_t$. A node has type P if its torso is planar and type V if its torso is isomorphic to the Wagner graph $V_8$. A \emph{link child} is a child $c$ with $|A_c|=2$.
+\end{definition}
+The graph $V_8$ consists of the cycle $0,1,\ldots,7,0$ and the four chords $04,15,26,37$. It is cubic and triangle-free. It is $K_5$-minor-free: a branch set in a $K_5$ model must be incident to at least four edges leaving it, so cannot consist of a single vertex of a cubic graph. Five disjoint branch sets would therefore require at least ten vertices.
+
+\begin{lemma}[Wagner, torso form]\label{lem:wagner}
+Every $K_5$-minor-free graph admits a tree-decomposition of adhesion at most three with all torsos planar or isomorphic to $V_8$.
+\end{lemma}
+\begin{proof}
+This is the standard tree-decomposition form of Wagner's clique-sum theorem \cite{wagner,wood,torso}. Equivalently, take a clique-sum representation by planar pieces and copies of $V_8$; keep the original pieces as bags and complete the joining cliques in their torsos. If a planar piece loses edges, its torso remains planar. The torso formulation with planar pieces and $V_8$ is used as the external structural theorem here.
+\end{proof}
+
+\section{Normalization of Wagner decompositions}
+\begin{lemma}[Component splitting]\label{lem:split}
+Let $G$ be connected and let $t$ be a non-root node all of whose proper descendant nodes are sane. The node $t$ can be replaced by zero or more nodes attached to its old parent, with its old child subtrees reattached, so that all resulting nodes in this part are sane, each new torso is a subgraph of the old $\tau_t$, the parent torso loses edges or stays unchanged, and all other old torsos are unchanged. Adhesion does not increase. For a root with nonempty bag and sane descendants no splitting is needed.
+\end{lemma}
+\begin{proof}
+For a non-root node let $D$ range over the connected components of $G[C_t]$. Each child cone $C_c$ is nonempty and connected, hence is contained in one $D$. Each vertex of $A_c\cap M_t$ has a neighbor in $C_c$, so belongs to that same $D$.
+
+If $D\cap M_t\ne\varnothing$, create a node $t_D$ with
+\[
+ B_{t_D}=(D\cap M_t)\cup(N_G(D)\cap A_t),\qquad
+ A_{t_D}=N_G(D)\cap A_t.
+\]
+Here $N_G(D)$ denotes the exterior neighborhood of $D$. Attach $t_D$ to the old parent and every child with $C_c\subseteq D$ to $t_D$. The old child adhesion is preserved: its vertices in $M_t$ are in $D$, and each of its vertices in $A_t$ has a neighbor in $C_c\subseteq D$. Conversely the intersection of the old child bag with $B_{t_D}\subseteq B_t$ is contained in its old adhesion.
+
+If $D\cap M_t=\varnothing$, then $D$ consists of exactly one old child cone, by \eqref{eq:cones} and the absence of edges between different child cones. Its adhesion is contained in $A_t$; reattach that child directly to the old parent. The intersection with the old parent equals the old child adhesion: a vertex in both the old parent bag and child bag belonged to $B_t$ by running intersection. If $C_t$ is empty, simply remove $t$; there are no sane child cones in this case, and its bag is contained in its parent.
+
+The resulting indexing graph is a tree, because each replacement component is attached once to the old parent. Vertex coverage holds: vertices in $M_t$ occur in their new bags, while $A_t$ is still in the parent. For edge coverage, an old bag edge with an endpoint in $M_t$ has both ends in the same new bag (its other endpoint is either in the same $D$ or in $N_G(D)\cap A_t$); an old bag edge with both ends in $A_t$ is covered by the parent. All other old bags persist. For running intersection, a vertex of $A_t$ is present in the old parent and in the new bag of each reattached child that requires it, and a vertex of $M_t$ occurs only in the new node for its own component and the old child subtrees attached there. Vertices outside $B_t$ were confined to an unaffected side of $t$. Thus the occurrence subtree of each vertex stays connected.
+
+The new margin is $D\cap M_t$ and its cone is $D$, by the partition in \eqref{eq:cones}; its adhesion is exactly $N_G(D)\cap A_t$. Hence the new node is sane. Reattached children retain their old cones, adhesions and margins, so remain sane. Each new torso is a subgraph of $\tau_t$ because its bag and parent adhesion are subsets of the old ones, and its child adhesions were already completed in $\tau_t$. In the old parent, the clique on $A_t$ is replaced by cliques on subsets of $A_t$; no edges are added. Other old torsos are unchanged. Adhesions do not increase.
+
+At a root with nonempty bag, $C_r=V(G)$ is connected and $A_r=\varnothing$, so the root is sane as soon as its descendants have been processed.
+\end{proof}
+
+\begin{lemma}[Subgraphs of $V_8$]\label{lem:subv}
+Every subgraph of $V_8$ is planar, isomorphic to $V_8$, or isomorphic to $V_8-e$ for a chord $e$. In the latter case it is a subdivision of $K_{3,3}$.
+\end{lemma}
+\begin{proof}
+A nonplanar subgraph contains a Kuratowski subdivision. Maximum degree three rules out a subdivision of $K_5$. A subdivision of $K_{3,3}$ requires six degree-three vertices. Deleting a vertex of $V_8$ reduces the number of degree-three vertices to at most four, and deleting at least two distinct edges reduces it to at most five (their endpoints include at least three distinct vertices). Thus a proper nonplanar subgraph must be $V_8$ with precisely one edge deleted. There are two edge orbits under cyclic rotations. After deleting the cycle edge $01$ and suppressing $0,1$, the resulting cubic graph has edges the remaining cycle path $23,34,45,56,67$, the chords $26,37$, and the suppression edges $74,25$. In particular $2,5,6$ is a triangle, using $25,56,26$. A $K_{3,3}$ subdivision would have to use all six degree-three vertices and both edges at every used degree-two vertex, hence would yield $K_{3,3}$ upon suppression, impossible. After deleting chord $04$ and suppressing $0,4$, the reduced graph has edges between the bipartition $\{1,3,6\}$ and $\{2,5,7\}$ and is exactly $K_{3,3}$. This proves both claims.
+\end{proof}
+
+\begin{lemma}[Planar replacement]\label{lem:replace}
+A node whose torso is $V_8-e$ for a chord $e$ can be replaced by three planar nodes, without increasing the adhesion bound above three or adding edges to any old neighboring torso.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:subv}, the torso is a subdivision of $K_{3,3}$. Take one bipartition class $S=\{a,b,c\}$ of the six branch vertices. Outside $S$ there are three disjoint sets $P_i$ ($1\le i\le3$), each consisting of one opposite branch vertex and the internal vertices of the three subdivided paths from that vertex to $S$. Replace the bag by $B_i=S\cup P_i$ and connect the three new nodes as any tree. Each torso edge of the old node lies in at least one $B_i$. Each old adhesion, being a clique in the triangle-free graph $V_8-e$, has at most two vertices and lies in a new bag (an edge lies in one piece, a single vertex in at least one). Reattach each old neighboring subtree at one such bag; for a non-root replacement, root the new three-node tree at the bag selected for the old parent. The intersection with every reattached old neighbor is precisely its old adhesion, since the new bags are subsets of the old bag and contain that adhesion. Vertex coverage and edge coverage hold, and only vertices in $S$ occur in multiple new bags; they occur in all three. This preserves running intersection, also for occurrences in old neighboring subtrees.
+
+The new internal adhesions are $S$. Each new torso is contained in a graph consisting of the three subdivided arms from its opposite branch vertex to $S$ together with the triangle on $S$, which is a subdivision of $K_4$ and is planar. Old adhesions add only edges already present in this graph. The old neighboring torsos retain exactly the same completed adhesion sets, so gain no edges.
+\end{proof}
+
+\begin{lemma}[Normalized decomposition]\label{lem:norm}
+Every connected nonempty $K_5$-minor-free graph has a sane rooted tree-decomposition of adhesion at most three, all of whose torsos have type P or V, such that no P-child can be merged with its P-parent into a planar torso.
+\end{lemma}
+\begin{proof}
+Start with Lemma~\ref{lem:wagner}, choosing a root with nonempty bag. Process the original nodes bottom-up. At a non-root node apply Lemma~\ref{lem:split}; its proper descendants are already sane. Its current torso is a subgraph of its original torso, since prior processing of children does not add edges to it. Each new torso is therefore planar, $V_8$, or $V_8-e$ for a chord $e$. In the last case apply Lemma~\ref{lem:replace} and sanitize the three replacement nodes in bottom-up order by Lemma~\ref{lem:split}; the already processed old child subtrees retain their bags, adhesions and sanity, while all new torsos remain planar. At the original root, the bag is nonempty and the root is sane once descendants have been processed. If its current torso is $V_8-e$, likewise replace it, choosing any nonempty new bag as root, and sanitize the non-root replacement nodes bottom-up. This process is finite: each original node is handled once, each splitting has finitely many outputs, and each nonplanar proper subgraph of $V_8$ requires only one three-piece replacement whose outputs are planar. Splitting planar nodes cannot create nonplanar torsos. All remaining nodes are sane with the required types.
+
+Finally, merge adjacent P-nodes whenever the torso of the merged bag is planar. For a parent $t$ and child $c$ this contracts the tree edge and replaces the two bags by their union. Tree-decomposition axioms follow from contracting an edge in a tree: occurrences remain connected, and vertex and edge coverage persist. The new parent adhesion equals $A_t$ and the new margin equals $M_t\sqcup M_c$, by the home-node property. Every other neighboring adhesion is unchanged: any vertex of the extra bag and of an old neighboring bag must occur in the old bag between them. The merged cone is $C_t$ and all other cones are unchanged. Hence sanity and the adhesion bound persist, and unaffected torsos are unchanged. Each merge decreases the number of nodes, so the process terminates with the stated property.
+\end{proof}
+
+\section{Eliminating triangular virtual edges from routes}
+Fix a normalized decomposition as in Lemma~\ref{lem:norm}. Define $\Gamma_t$ on $B_t$ by taking the real edges of $G[B_t]$ and adding the pair $A_c$ for each link child $c$. An edge that is real is always treated as real. For each non-real pair in $\Gamma_t$, choose one link child supplying it, its \emph{provider}. We do not add parent-adhesion or triangle-child edges merely by definition. Each non-real edge thus has a unique provider, and each provider supplies at most one edge.
+
+\begin{lemma}[Consequences of sanity]\label{lem:sane}
+For every node $t$, $\tau_t[M_t]$ is connected. For every child $c$ of $t$, $A_c\not\subseteq A_t$.
+\end{lemma}
+\begin{proof}
+Take two vertices of $M_t$. A real path between them in $G[C_t]$ exists by sanity. Whenever a maximal subpath enters a child cone and leaves it, its endpoints outside the cone belong to the child's adhesion, and, because the path avoids $A_t$, they belong to $M_t$. Replace this excursion by the corresponding torso edge (or omit it if the two endpoints coincide). The resulting walk is wholly in $\tau_t[M_t]$. Thus that graph is connected.
+
+If $A_c\subseteq A_t$, the nonempty cone $C_c$ has no edges to $C_t\setminus C_c$, since every edge leaving $C_c$ has exterior endpoint in $A_c$. The latter set contains the nonempty margin $M_t$, contradicting connectedness of $G[C_t]$.
+\end{proof}
+
+For a triangle $S$ in a graph $H$, call a component $D$ of $H-S$ a \emph{full $S$-bridge} if every vertex of $S$ has a neighbor in $D$.
+\begin{lemma}[Facial triangles]\label{lem:facial}
+In a planar graph containing a triangle $S$, that triangle can bound a face in some planar embedding if and only if at most one full $S$-bridge exists. There are at most two full $S$-bridges.
+\end{lemma}
+\begin{proof}
+Three full bridges yield a $K_{3,3}$ minor by contracting the three connected components separately and deleting extraneous edges, which contradicts planarity. If $S$ bounds a face and there are two full bridges, insert a new vertex in that face adjacent to all three vertices of $S$. The enlarged graph is still planar, but the two full bridges together with the new vertex give three full bridges, a contradiction.
+
+Conversely, if there is one full bridge $D$, the graph on $S\cup D$ with the triangle retained is planar. In any planar embedding the connected graph on $D$ lies entirely on one side of the Jordan curve $S$; the other side is an empty face bounded by $S$. If there is no full bridge, start with the triangle alone. Now add each remaining component $E$ of $H-S$ with its attachment edges. Its attachment set has size at most two. If it has two vertices $a,b$ of $S$, then the planar graph on $E\cup\{a,b\}$ with $ab$ added (already an edge of $H$) admits an embedding with $ab$ on its outer face: choose a face incident to that edge as the outer face. It can be glued along $ab$ into a small disk incident to the edge on the side opposite the reserved face of $S$, avoiding all other edges and vertices. In a finite embedding there is such a disk along either incident side of an edge, with boundary touching the graph only at the edge and its endpoints. This leaves the reserved face unchanged, and the argument repeats for any finite number of components, even those using the same edge. A one-vertex attachment can be inserted in a small sector at that vertex outside the reserved face, and an unattached component in a disjoint disk outside it. Hence all components can be added while keeping $S$ facial.
+\end{proof}
+
+\begin{lemma}[Nonmergeable planar pairs]\label{lem:nonmerge}
+If $c$ is a P-child of a P-node $t$, then $|A_c|=3$. Writing $S=A_c$, the planar torso $\tau_t$ has two full $S$-bridges, at least one contained in $M_t$.
+\end{lemma}
+\begin{proof}
+Two planar graphs joined along a common completed clique of size at most two have a planar union: for an edge choose embeddings with that edge on the outer face, and glue on opposite sides; the vertex and empty cases are immediate. The torso of the merged bag is a subgraph of the union of the old torsos, since the decomposition separates the two nonshared portions and every new adhesion is an old neighboring adhesion. Hence a nonmergeable P--P pair must have a three-vertex adhesion.
+
+By Lemma~\ref{lem:sane}, $\tau_c[M_c]$ is connected. Since $B_c=S\sqcup M_c$, all vertices outside the triangle lie on one side of it in any planar drawing of $\tau_c$. Thus $S$ is facial in an embedding of $\tau_c$. If $\tau_t$ had at most one full $S$-bridge, Lemma~\ref{lem:facial} would make $S$ facial there as well. The two embeddings could then be glued along their facial triangles, yielding a planar union and a planar merged torso. This contradicts normalization. Therefore there are exactly two full bridges. The clique $A_t$ has all of its vertices outside $S$ in at most one component of $\tau_t-S$. One of the two full bridges thus avoids $A_t$ and is contained in $M_t$.
+\end{proof}
+
+\begin{lemma}[Triangle absorber]\label{lem:absorb}
+Let $c$ be a P-child of a P-node $t$, let $S=A_c$, and let $B$ be any full $S$-bridge in $\tau_t$ with $B\subseteq M_t$. Then $\Gamma_t[B]$ is connected, each $a\in S$ has a $\Gamma_t$-neighbor in $B$, and every edge $xy$ of $\tau_t$ with $x\in B$, $y\in B\cup S$, has a replacement $x$--$y$ path in $\Gamma_t$ whose internal vertices lie in $B$.
+\end{lemma}
+\begin{proof}
+For fixed $t$, prove the three assertions simultaneously for all eligible pairs $(S,B)$ by strong induction on $|B|$. Consider an edge $xy$ as in the statement. If it belongs to $\Gamma_t$ there is nothing to prove. Otherwise it is a virtual edge supplied by a child adhesion of size three: it cannot be supplied only by the parent adhesion, because $x\in M_t$, and a V-child cannot have a triangle adhesion. Write $S'=A_{c'}$ for a triangular adhesion supplying $xy$. Here $x\in S'\setminus S$, so $S'\ne S$. The nonempty clique $S\setminus S'$ lies in a single component $D$ of $\tau_t-S'$. By Lemma~\ref{lem:nonmerge}, $S'$ has two full bridges, so choose one $B'$ different from $D$. It avoids $S$ entirely, because it also avoids $S'$. Since $B'$ is connected and has an edge to $x\in B$, both in $\tau_t-S$, it follows that $B'\subseteq B$. The vertex $x\in S'$ is not in $B'$, so $|B'|<|B|$ and $B'\subseteq M_t$.
+
+Apply the induction hypothesis to $(S',B')$. Both $x$ and $y$ have $\Gamma_t$-neighbors in $B'$ and $\Gamma_t[B']$ is connected. Consequently there is an $x$--$y$ path with all internal vertices in $B'\subseteq B$. This proves the replacement assertion. For $|B|=1$, the nontrivial case would produce a nonempty strictly smaller $B'$, which is impossible, so the argument also establishes the base case.
+
+Because $\tau_t[B]$ is connected, replacing its edges by these paths gives walks in $\Gamma_t[B]$, showing connectivity. Each $a\in S$ has an edge to some $x\in B$ in $\tau_t$ by fullness; the replacement path for $xa$ gives a $\Gamma_t$-neighbor of $a$ in $B$. These arguments establish the other two assertions without any circular dependence at the same induction size.
+\end{proof}
+
+\begin{lemma}[Link-only connectivity]\label{lem:link}
+For every node $t$, $\Gamma_t[M_t]$ is connected. Each $a\in A_t$ has a $\Gamma_t$-neighbor in $M_t$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:sane}, $\tau_t[M_t]$ is connected. A torso edge missing from $\Gamma_t$ and incident to a margin vertex can only arise from a triangular child adhesion $S$. The two bags joined across this adhesion are P-nodes, since $V_8$ is triangle-free. Lemmas~\ref{lem:nonmerge} and \ref{lem:absorb} give a full bridge $B\subseteq M_t$ through which the two endpoints of any such edge can be joined in $\Gamma_t$, using only vertices of $B$ internally. Explicitly, if $u,v\in S$ are its endpoints, choose $u\!\sim\!b_u$ and $v\!\sim\!b_v$ in $\Gamma_t$ with $b_u,b_v\in B$. Join them by a simple path in $\Gamma_t[B]$, using a path of length zero if they coincide. Since $B\cap S=\varnothing$, concatenation gives a simple $u$--$v$ path. Replacing missing edges in paths of $\tau_t[M_t]$ proves the first claim.
+
+For $a\in A_t$, sanity gives a real neighbor $w\in C_t$. If $w\in M_t$ the claim follows. Otherwise $w\in C_c$ for some child $c$, and separation gives $a\in A_c$. Lemma~\ref{lem:sane} ensures $A_c\cap M_t\ne\varnothing$. A singleton adhesion cannot contain both $a$ and a margin vertex. If $|A_c|=2$, the other vertex $m\in M_t$ supplies the edge $am$ of $\Gamma_t$. If $|A_c|=3$, the two nodes are P, and the full bridge in $M_t$ from Lemma~\ref{lem:nonmerge} has a $\Gamma_t$-neighbor of $a$ by Lemma~\ref{lem:absorb}.
+\end{proof}
+
+\section{Connected carriers and bounded congestion}
+For every non-root node $s$, choose a spanning tree of $\Gamma_s[M_s]$ and, for each $a\in A_s$, choose one $\Gamma_s$-edge from $a$ into $M_s$. Let $F_s$ be the union of these edges. It has no repeated edges. We do not construct a root carrier, and the root issues no requests.
+
+A request $(s,t)$ means that the carrier of a strict ancestor $s$ must expand a virtual edge with provider $t$, where $t$ is a link child and its adhesion $A_t=\{x,y\}$ is a non-real pair in the original graph. Choose a simple $x$--$y$ route $P_{s,t}$ in $\Gamma_t$ with all internal vertices in $M_t$. Such a route exists by Lemma~\ref{lem:link}: join the two chosen boundary neighbors by a path in the connected margin. Indeed $xy\notin E(\Gamma_t)$: the pair is non-real, and any link child $c$ supplying it would satisfy $A_c=\{x,y\}=A_t$, contrary to Lemma~\ref{lem:sane}. Hence every such route has nonempty interior. Each non-real edge on $P_{s,t}$ issues a request for its designated provider child. Each non-real edge of $F_s$ initially issues such a request for carrier $s$. Process nodes in increasing depth: when a node is processed all requests entering it are known, and the choice of its routes determines outgoing requests. The recursion terminates in the finite tree. Different carriers may choose different routes for the same adhesion.
+
+\begin{lemma}[Expansion and uniqueness of requests]\label{lem:expand}
+For each carrier $s$ and link child $t$, at most one request $(s,t)$ occurs. Expanding a requested edge recursively gives a real simple path with endpoints $A_t$ and internal vertices in $C_t$. Its vertices in $M_t$ are precisely the internal vertices of $P_{s,t}$.
+\end{lemma}
+\begin{proof}
+At the first level, each initial edge of $F_s$ is used at most once, and every child provider supplies only a single pair. At each subsequent level, the unique parent of a child issues at most one request for that child from a simple route of carrier $s$. The uniqueness assertion follows by induction on depth. For expansion, use induction on the height of the requested subtree. Replace each virtual edge of $P_{s,t}$ by the real path from the provider child. The interior of each replacement lies in the child's cone, which is disjoint from $B_t$ and from all other child cones. Distinct virtual edges have distinct providers. Thus replacing edges in a simple route produces a simple real path, whose internal vertices are all in $C_t$ and whose vertices in $M_t$ are exactly those of the original route interior. At a leaf the route is real, giving the base case.
+\end{proof}
+
+For a non-root $s$, define $K_s$ to be $M_s$ together with the internal vertices of the expanded paths for all non-real edges in $F_s$. No endpoint in $A_s$ is included merely by its use in $F_s$.
+\begin{lemma}[Carrier properties]\label{lem:carrier}
+For every non-root $s$,
+\[
+ M_s\subseteq K_s\subseteq C_s,\qquad G[K_s]\text{ is connected},\qquad
+ N_G(a)\cap K_s\ne\varnothing\quad(a\in A_s).
+\]
+Moreover, for a strict ancestor $s$ of $t$ with a carrier, $K_s\cap M_t\ne\varnothing$ if and only if a request $(s,t)$ occurs.
+\end{lemma}
+\begin{proof}
+All added vertices lie in descendant cones by Lemma~\ref{lem:expand}; thus $K_s\subseteq C_s$. The real expansions of the spanning tree edges connect all margin vertices, and their internal vertices are connected to those margins. For each chosen edge from $a\in A_s$ to $m\in M_s$, either it is real, giving the neighbor $m$, or its expansion attaches at $m$ and has its remaining interior in $K_s$, ending at a real neighbor of $a$. This proves the three carrier properties, including when the spanning tree has one vertex.
+
+Every internal vertex of any recursively expanded path belongs to the margin of precisely one visited request node, by Lemma~\ref{lem:expand} and \eqref{eq:cones}; the only other vertices of the carrier are in $M_s$. Conversely every visited request has a nonempty interior in the margin of its node, because its boundary edge is absent from the routing graph as shown above and its route has no other boundary vertices. This proves the equivalence.
+\end{proof}
+
+\begin{lemma}[Two routes through a Wagner torso]\label{lem:two}
+If $t$ is a V-node with a requested link adhesion $A_t=\{x,y\}$, there exist two internally vertex-disjoint $x$--$y$ paths in $\Gamma_t$ with internal vertices in $M_t$.
+\end{lemma}
+\begin{proof}
+In the torso $V_8$ the pair $xy$ is an edge. By cyclic rotations it is either chord $04$ or cycle edge $01$. For $04$, use the two paths $(0,1,2,3,4)$ and $(0,7,6,5,4)$. For $01$, use $(0,7,6,5,1)$ and $(0,4,3,2,1)$. In each case the paths avoid $xy$ and have disjoint interiors. Every other torso edge is real or supplied by a link child, since the parent adhesion contributes only $xy$ and the triangle-free torso has no triangular child adhesions. Hence the displayed paths lie in $\Gamma_t$, and their internal vertices avoid $A_t$.
+\end{proof}
+
+\begin{lemma}[Constant congestion]\label{lem:congestion}
+Routes may be chosen so that every vertex belongs to at most five non-root carriers.
+\end{lemma}
+\begin{proof}
+Let $q_t$ denote the number of inherited requests reaching $t$ (set $q_r=0$). By Lemmas~\ref{lem:expand} and \ref{lem:carrier}, this equals
+\[
+ q_t=\bigl|\{s\ne r:s\text{ a strict ancestor of }t,\ K_s\cap M_t\ne\varnothing\}\bigr|.
+\]
+During the top-down process the request count is determined before the routes at $t$ are chosen. A non-link child receives zero requests. At a P-node, route requests arbitrarily using Lemma~\ref{lem:link}. Each child link receives at most one request per inherited carrier and at most one additional request for the carrier of $t$. Thus
+\begin{equation}\label{eq:pcong}
+ q_c\le q_t+1\qquad(t\text{ of type P}).
+\end{equation}
+By Lemma~\ref{lem:nonmerge} a P-node cannot have a link P-child.
+
+At a V-node with incoming requests, distribute them as evenly as possible between the two paths in Lemma~\ref{lem:two}. Any outgoing virtual edge appears on at most one of these paths. Since each child is the provider of at most one pair, each child link receives at most $\lceil q_t/2\rceil$ inherited requests, plus at most one from the carrier of $t$. If $q_t=0$ there are no inherited requests, irrespective of adhesion size. Consequently
+\begin{equation}\label{eq:vcong}
+ q_c\le 1+\lceil q_t/2\rceil\qquad(t\text{ of type V}).
+\end{equation}
+The estimates remain valid at the root, which contributes no requests of its own.
+
+Inductively, $q_t\le3$ for P-nodes and $q_t\le4$ for V-nodes. This holds at the root. For a link P-child its parent must be V, giving $q_c\le 1+\lceil4/2\rceil=3$. For a link V-child of a P-parent, $q_c\le3+1=4$; for a link V-child of a V-parent, $q_c\le3\le4$. Non-link children have zero requests. These exhaust the possible cases.
+
+Every vertex lies in a unique margin $M_t$ and, by $K_s\subseteq C_s$ and \eqref{eq:cones}, only carriers of $t$ or its strict ancestors can contain it. It belongs to at most $q_t\le4$ strict-ancestor carriers and at most one own carrier. Hence the congestion is at most five, as claimed.
+\end{proof}
+
+\section{A torso verifier with certified identifiers}
+The known planarity PLS \cite{planar} is stated for identifiers from a range polynomial in the size of the graph being certified. A torso with $m$ vertices may inherit identifiers of length $O(\log n)$ even when $m\ll n$. We address this explicitly, rather than presuming that the published scheme has soundness outside its identifier model.
+
+\begin{lemma}[Certified renumbering]\label{lem:renumber}
+On a connected graph $H$ with $m\ge1$ vertices and pairwise distinct actual identifiers of length at most $b$, there is a deterministic one-round verifier of a claimed numbering $\rho:V(H)\to\{1,\ldots,m\}$ and of the claimed value $m$. If all vertices accept, the common size field equals $|V(H)|$ and the numbering is a bijection. An honest certificate has size $O(b+\log(m+1))$.
+\end{lemma}
+\begin{proof}
+At each vertex store a claimed root identifier $z$, a parent identifier (or $\bot$), a nonnegative depth $d$, a positive common size $k$, a positive subtree size $s$, and a positive integer $\rho$. Check syntactic validity, agreement of $z,k$ across every edge, and $1\le\rho\le\rho+s-1\le k$. The vertex with actual identifier $z$ must have parent $\bot$, depth zero, $\rho=1$ and $s=k$. Every other vertex must have positive depth and name an actual neighbor as parent, whose depth is exactly one smaller. No other vertex may have depth zero or parent $\bot$.
+
+Let $D(v)$ be the set of neighbors whose parent identifier equals the actual identifier of $v$. Check
+\[
+ s(v)=1+\sum_{u\in D(v)}s(u),
+\]
+and check that the integer intervals
+\[
+ [\rho(u),\rho(u)+s(u)-1]\quad(u\in D(v))
+\]
+are pairwise disjoint and have union $[\rho(v)+1,\rho(v)+s(v)-1]$, interpreting an interval with lower endpoint exceeding its upper endpoint as empty. All tests use only the vertex's own data and neighboring certificates. A leaf thus has $s=1$.
+
+If all vertices accept, connectedness gives agreement on $z,k$. Repeatedly following parent pointers decreases depth and reaches an actual vertex of depth zero, necessarily the unique vertex with identifier $z$. Thus every vertex is in a single rooted spanning tree. By induction on the height of this tree, $s(v)$ equals its actual subtree size and the assigned numbers in the subtree are distinct and exactly its interval: the vertex itself contributes $\rho(v)$ and the children partition the rest. At the root this proves $k=|V(H)|$ and a bijection to $[1,k]$.
+
+Conversely, take any rooted spanning tree, its depths, subtree sizes and a preorder numbering (visit the children in any fixed order). These fields satisfy every check, with actual root and parent identifiers of length $b$ and all numerical fields at most $m$. This yields the claimed bound.
+\end{proof}
+
+\begin{lemma}[Auxiliary torso scheme]\label{lem:aux}
+There exists a deterministic one-round verifier $\Pi$ for graphs with distinct actual identifiers, such that any graph accepted everywhere is $K_5$-minor-free and every planar graph and every copy of $V_8$ admits an accepting assignment. If the graph has at most $n$ vertices and its identifiers have $O(\log(n+1))$ bits, honest labels have $O(\log(n+1))$ bits. No upper bound on malicious label length is needed for soundness.
+\end{lemma}
+\begin{proof}
+Use a mode bit, checked equal at both ends of each edge. In planar mode apply Lemma~\ref{lem:renumber} independently to the connected component, using actual identifiers for the renumbering verifier. Include the resulting local fields and a certificate of the published planarity PLS \cite{planar}. Fix a constant $C$ large enough that the known planarity scheme admits honest labels of length at most $C\lceil\log_2(k+1)\rceil$ on graphs of size $k$, and reject planarity labels exceeding this bound relative to the locally claimed size. This adds no restriction on honest certificates and, under global acceptance, enforces the bound with the true size. In the latter verifier use the vertex's certified number $\rho$ as its simulated input identifier and the certified numbers of neighbors as their identifiers; use their planarity certificate fields as the received certificates. If the verifier uses the graph size, supply the certified size $k$. The local graph incidence is unchanged. Under global acceptance the renumbering is a bijection onto $[1,k]$ and $k$ is the true component size, so the planarity theorem applies within its identifier model, proving planarity. Conversely any planar component has valid renumbering fields and accepting planarity certificates under this numbering. Each field contributes $O(\log(n+1))$ bits. If the base PLS uses arbitrary local port orders, use the deterministic order of neighboring simulated identifiers, which defines a valid port assignment on the simulated graph.
+
+In exceptional mode, each vertex stores eight distinct identifiers in the order $0,\ldots,7$ of the fixed Wagner template. Check that its own identifier occurs in the list, that the ordered list agrees across every edge, and that its actual neighbor set equals the three identifiers at the two cyclically adjacent positions and the opposite position. In every accepting component the identifiers embed the component into $V_8$, so the component has no $K_5$ minor. An honest copy of $V_8$ uses an isomorphism to choose the order. The bound follows from storing eight identifiers. Different connected components may use different modes. A connected minor is confined to one component. Reject malformed labels in either mode.
+\end{proof}
+
+\section{The global proof-labeling scheme}
+\subsection{Certificate format and honest assignment}
+For the normalized decomposition and chosen carriers, fix a leader $\ell_t\in M_t$ for each node $t$. We identify the leader with its actual identifier, and use it as the node identifier. Distinct margins give distinct leaders. By Lemma~\ref{lem:aux}, choose an accepting assignment $\lambda_t(v)$ to each vertex $v\in B_t$ for the torso $\tau_t$, using actual input identifiers. A record is the tuple
+\begin{equation}\label{eq:record}
+ R_t=\bigl(\ell_t,d_t,p_t,A_t,\ (\lambda_t(a),\lambda_{p(t)}(a))_{a\in A_t}\bigr),
+\end{equation}
+where $d_t$ is the depth, $p_t$ is the parent leader (or $\bot$ for the root), and the adhesion is written as a sorted list of at most three distinct actual identifiers. For the root the list is empty. The two label fields for an adhesion vertex are respectively its own-torso and parent-torso labels. The root record $R_r$ has depth zero and no parent.
+
+Each vertex stores its actual identifier, a list of records held by it, the index of its home record in that list, the index of the common root record, and its home label $\lambda_{\home(v)}(v)$. The held records are exactly the common root record and all $R_t$ such that $v\in K_t$ for non-root $t$ (the home record is among these, or is the root record). With each held record store an anchoring counter $\delta_t(v)$, and for each listed adhesion identifier $a$ a boundary counter $\epsilon_t(v,a)$. In the honest assignment, for non-root $t$ these are
+\[
+\begin{split}
+ \delta_t(v)&=\dist_{G[K_t]}(v,\ell_t),\\
+ \epsilon_t(v,a)&=\dist_{G[K_t]}(v,N_G(a)\cap K_t).
+\end{split}
+\]
+For the root record, $\delta_r(v)=\dist_G(v,\ell_r)$ and there are no boundary counters. Lemma~\ref{lem:carrier} ensures all distances exist. These counters are not part of the shared record tuple $R_t$; equality of records compares only the fields in \eqref{eq:record}.
+
+By Lemma~\ref{lem:congestion}, each vertex holds at most five non-root records and one root record. This does not bound the number of records it can \emph{see} in its neighbors' certificates, nor is such a bound required.
+
+\subsection{Local verification rules}
+A record is \emph{visible} at $v$ if it is held by $v$ or by an actual neighbor of $v$. The verifier parses its own and all received certificates as finite tuples; reject any malformed field, malformed list, duplicate leader within a held list, absent designated index, or invalid record shape. Encode zero by a single $0$. For $m>0$, write a $1$, the low bit of $m$, and then the encoding of $\lfloor m/2\rfloor$. Reading a $0$ terminates the field; reading a pair $1,b$ adds $b$ to twice the recursively parsed suffix value. Truncated fields, unconsumed trailing bits and noncanonical encodings are rejected (canonicality can be checked by re-encoding). Optional fields use a presence bit, and variable-length lists begin with their encoded length; labels are length-prefixed binary strings. There are at most six records in each held list. A record has at most three distinct adhesion identifiers, none equal to its leader, and exactly two label strings per adhesion identifier. Every counter is nonnegative and present exactly when required. A depth-zero record has no parent and empty adhesion; every positive-depth record has a non-null parent and nonempty adhesion. Use the advertised identifier of each neighbor; at each vertex check its own advertised identifier against its actual identifier. Hence under global acceptance every advertised identifier is authentic. Each vertex performs all the following checks (and accepts only if all pass).
+
+\begin{description}[style=nextline,leftmargin=1em,labelindent=0pt,font=\normalfont\bfseries]
+\item[R0. Root and homes.] The distinguished root record has depth zero and agrees with the distinguished root record of every real neighbor. Every depth-zero held record equals the distinguished root record. There is exactly one designated home record, held by the vertex, and a home label string. Its depth and adhesion obey the format requirements. All occurrences of the same leader visible at the vertex must have identical record tuples (counters may differ).
+
+\item[R1. Record anchoring.] For each record $R_t$ held by $v$, require $\delta_t(v)=0$ if and only if $\id(v)=\ell_t$. At zero require that the designated home record of $v$ equals $R_t$. At positive counter require a real neighbor holding the identical $R_t$ and having its anchoring counter exactly one smaller.
+
+\item[R2. Boundary visibility.] For each held positive-depth $R_t$ and every $a\in A_t$, if $\epsilon_t(v,a)=0$ require an actual neighbor with advertised identifier $a$; otherwise require a real neighbor holding the identical $R_t$ and having the corresponding boundary counter exactly one smaller.
+
+\item[R3. Parent and label consistency.] For every visible positive-depth record $R_t$ whose adhesion contains $\id(v)$, require a visible record $R_p$ with leader $p_t$ and depth $d_t-1$. Require either that $R_p$ is the designated home record of $v$, or that $\id(v)\in A_p$. For a node $t$ in which $v$ claims membership, define its canonical label at $v$ to be its home label if the designated home record has leader $\ell_t$, or the own-torso label for $\id(v)$ in $R_t$ if $\id(v)\in A_t$. Reject any conflict if both sources exist. For every visible record whose adhesion contains $\id(v)$, compare its parent-torso label for $v$ with the canonical label at $v$ for the parent record, and require equality. Thus each visible copy of a label for $v$ agrees with the canonical label for that torso.
+
+\item[R4. Real-edge coverage.] For each actual neighbor $u$ of $v$, read the designated home records of both endpoints. Require at least one of
+\begin{equation}\label{eq:coverage}
+ \home(u)=\home(v),\qquad \id(u)\in A_{\home(v)},\qquad \id(v)\in A_{\home(u)}.
+\end{equation}
+Here $\home$ denotes the leader of the designated home record, not any independently known decomposition.
+
+\item[R5. Simulated torso verification.] For the home record and for each distinct visible record $R_t$ with $\id(v)\in A_t$, run one local instance of $\Pi$. Use $\id(v)$ as the actual identifier and the canonical label at $v$ from R3. Construct a list of pairs (neighbor identifier, neighbor label) as follows.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+\item For every actual neighbor $u$, include it if and only if $\home(u)=\ell_t$ or $\id(u)\in A_t$. If $\home(u)=\ell_t$, read its home label from its actual certificate. If $\id(u)\in A_t$, use its own-torso label in the visible $R_t$. If both apply require the two labels equal.
+\item If $\id(v)\in A_t$, include every other $a\in A_t$ with its own-torso label in $R_t$.
+\item For every visible positive-depth record $R_c$ with $p_c=\ell_t$ and $\id(v)\in A_c$, include every other $a\in A_c$ with its parent-torso label in $R_c$.
+\end{enumerate}
+Remove duplicate neighbor identifiers only after verifying equality of their label strings. Reject if the vertex's own identifier appears as a neighbor or if any required label is absent. Apply $\Pi$ to the resulting simulated local input, rejecting if it rejects. All the instances must accept.
+\end{description}
+
+These rules specify a fixed one-round verifier. In particular, R5 does not ask virtual neighbors to transmit messages. It builds the entire simulated one-hop input from strings already received in the single actual round. The number of local instances and the computation time may depend on degree, which is allowed in the PLS model.
+
+\section{Soundness}
+For this section assume every vertex accepts an arbitrary assignment of finite certificates. We do not assume that the assignment came from the honest carrier construction.
+
+\begin{lemma}[Unique anchoring and visibility]\label{lem:anchor}
+Every record appearing anywhere has a unique actual leader whose designated home record is that record. All records with the same leader are identical. Every listed adhesion identifier belongs to an actual vertex that sees the record at a real neighbor.
+\end{lemma}
+\begin{proof}
+From any holder of a record, R1 supplies a chain of holders of exactly the same tuple with strictly decreasing nonnegative counters until zero is reached. Its endpoint is an actual vertex with identifier $\ell_t$ by authentication of identifiers and R1, and its home record equals $R_t$. Uniqueness of actual identifiers gives a unique such leader; two records with that leader must both equal its designated home record. For each adhesion identifier, R2 supplies a chain of holders with strictly decreasing boundary counters until reaching a holder adjacent to a vertex with that identifier. This proves both actual existence and visibility of the record at the named vertex.
+\end{proof}
+
+\begin{lemma}[Reconstructed decomposition]\label{lem:reconstruct}
+The globally anchored records define a rooted tree $T$ and the sets
+\[
+ M_t=\{v:\home(v)=\ell_t\},\qquad B_t=M_t\cup A_t
+\]
+form a tree-decomposition of $G$ with $B_t\cap B_{p(t)}=A_t$ for all non-root $t$, and adhesion at most three. Here and below we identify adhesion identifiers with the corresponding actual vertices.
+\end{lemma}
+\begin{proof}
+Each record has a leader whose home is that record by Lemma~\ref{lem:anchor}. Thus every $M_t$ is nonempty, and the designated home records partition the vertices. R0 gives a common root record throughout the connected graph. Every depth-zero record equals it. All other records have positive depth and nonempty adhesion by the format checks.
+
+Choose an adhesion vertex $a$ of any non-root record $R_t$. Lemma~\ref{lem:anchor} gives its existence and visibility of $R_t$ at $a$. R3 gives a visible parent record at depth $d_t-1$, which is globally anchored. All parent pointers thus refer to existing nodes with strictly smaller depths. Repeated parent steps reach the unique depth-zero node; hence the pointers form a connected acyclic rooted tree.
+
+If $a\in A_t$, R3 gives either $\home(a)=\ell_{p(t)}$ or $a\in A_{p(t)}$. Repeating along the parent chain must eventually reach the home of $a$, since the root adhesion is empty. Hence the home of $a$ is a strict ancestor of $t$, and $a$ occurs in each bag along the path from its home to $t$. In particular $M_t\cap A_t=\varnothing$. This proves the running-intersection axiom: all occurrences of a vertex are connected to its home by paths of occurrences. It also gives $A_t\subseteq B_{p(t)}$ and excludes any member of $M_t$ from the parent bag, since a vertex cannot occur above its home. Thus the parent intersection is exactly $A_t$.
+
+Vertex coverage follows from the home partition. For each real edge, \eqref{eq:coverage} places both endpoints in one bag: either their common home or the home of the endpoint whose adhesion contains the other. This proves edge coverage. Every adhesion has size at most three by the format checks. Therefore all decomposition axioms hold.
+\end{proof}
+
+\begin{lemma}[Exact torso simulation]\label{lem:simulation}
+For the decomposition of Lemma~\ref{lem:reconstruct}, let $H_t$ denote its torso. Every $v\in B_t$ executes R5 for $t$ using exactly the neighborhood of $v$ in $H_t$ and a single consistent assignment of $\Pi$ labels on $H_t$.
+\end{lemma}
+\begin{proof}
+Define a global label $L_t(v)$ for each $v\in B_t$ by its designated home label if $v\in M_t$, and by the own-torso label in $R_t$ if $v\in A_t$. The alternatives are disjoint by Lemma~\ref{lem:reconstruct}; the record tuple is globally unique by Lemma~\ref{lem:anchor}. Every margin vertex holds its home record, and every adhesion vertex sees $R_t$ by Lemma~\ref{lem:anchor}. Thus every vertex in $B_t$ runs R5 for $t$, and no vertex outside $B_t$ does so.
+
+For a vertex $v\in B_t$, an actual neighbor $u$ belongs to $B_t$ exactly when its home is $t$ or it is in $A_t$. These are precisely the neighbors selected by R5(a). The label supplied there is $L_t(u)$ by definition. All other possible edges of a torso are supplied by completion of the parent adhesion or of some child adhesion. R5(b) enumerates the former with the correct own-torso labels. For R5(c), every child record whose adhesion contains $v$ is visible at $v$ by Lemma~\ref{lem:anchor}; every such child is identified by its parent pointer. Thus all child-adhesion edges incident to $v$ are included, and no spurious edges are included. To check a label for an endpoint $a$ received from a child record $R_c$, use the fact that $a\in A_c$ and therefore sees the same record at a real neighbor. R3 at $a$ checks the parent label against $L_t(a)$, whether $a$ is in the parent's margin or adhesion. Consequently the value provided to $v$ by R5(c) equals $L_t(a)$. This applies to every source, even when there are multiple child adhesions generating the same edge. Hence each invocation of $\Pi$ has exactly the correct neighbor identifiers and labels and its own correct label.
+\end{proof}
+
+\begin{lemma}[Closure under small clique-sums]\label{lem:closure}
+Suppose $G_1,G_2$ are $K_5$-minor-free, their intersection is a clique on at most three vertices $S$, and $G_1\cup G_2$ has no edges other than those of $G_1,G_2$. Then their union, and every subgraph of it, is $K_5$-minor-free.
+\end{lemma}
+\begin{proof}
+Suppose a $K_5$ model exists in the union. At most $|S|\le3$ of the five disjoint branch sets meet $S$, so at least two avoid $S$. Each branch set avoiding $S$ lies on one side, since it is connected and there are no edges between the two exclusive sides. All such sets lie on the same side, say $G_1$, since every pair of branch sets is adjacent. For each branch set meeting $S$, retain only its vertices in $G_1$. This is nonempty and connected: any excursion of a path through the exclusive side of $G_2$ can be replaced by an edge or a trivial walk between its endpoints in the clique $S$, which are in that branch set. Two retained sets that both meet $S$ are adjacent via the clique. Adjacency between a set avoiding $S$ and any other set must have been witnessed by an edge of $G_1$, so is retained. Disjointness persists. The resulting five branch sets give a $K_5$ model in $G_1$, a contradiction. Closure under taking subgraphs follows from the definition of a minor.
+\end{proof}
+
+\begin{lemma}[Soundness]\label{lem:sound}
+If every vertex accepts R0--R5, then $K_5\not\preceq G$.
+\end{lemma}
+\begin{proof}
+Lemmas~\ref{lem:reconstruct} and \ref{lem:simulation} give a tree-decomposition whose torsos are exactly simulated, each with a consistent assignment accepted by $\Pi$ at all its vertices. Lemma~\ref{lem:aux} implies that every torso is $K_5$-minor-free. Take the union of all torsos on their actual vertex sets. Starting from a leaf, its torso intersects the union of the remaining torsos exactly in its parent adhesion, by running intersection. This adhesion is completed to a clique in both the leaf and parent torsos and has size at most three. Inductively the union of the remaining torsos is $K_5$-minor-free, and Lemma~\ref{lem:closure} shows the full union is too. The base case is a single torso. Since every real edge of $G$ belongs to a bag, $G$ is a subgraph of that union, so $G$ is $K_5$-minor-free.
+\end{proof}
+
+\section{Completeness and bit complexity}
+\begin{lemma}[Completeness]\label{lem:complete}
+For every connected nonempty $K_5$-minor-free graph with allowed identifiers, there is a certificate assignment for which every vertex accepts R0--R5.
+\end{lemma}
+\begin{proof}
+Choose the normalized decomposition from Lemma~\ref{lem:norm}, the carriers of Lemma~\ref{lem:congestion}, and the accepting torso labels from Lemma~\ref{lem:aux}. Use the honest assignment of Section 7.1. The root is common, every home record is held, and all tuples are authentic. Non-root adhesions are nonempty: their nonempty cones exclude the nonempty root margin and, if the adhesion were empty, have no edges to the rest of the connected graph. All record-format conditions and R0 hold.
+
+Every positive anchoring distance has a neighbor at one less distance along a shortest path in its carrier, and distance zero occurs exactly at the actual leader, whose designated home is that record. For the root the same argument uses all of $G$. Likewise the boundary distance is defined relative to a nonempty target set of actual neighbors of the boundary vertex, so R2 holds. R1 and R2 therefore pass. Every boundary vertex sees its record, by the carrier neighbor property. Running intersection gives membership of that vertex in the parent bag; it either holds the parent record as its home or sees it at a carrier neighbor (the root is always held). The copies of the torso labels were chosen consistently, so R3 holds. For R4, the home nodes of any real edge are comparable and the higher endpoint is in the lower home adhesion, unless the homes coincide, as shown in Section 2. The same edge and label reconstruction argument of Lemma~\ref{lem:simulation} now applies directly to the chosen honest decomposition: all boundary records are visible, all stored labels are consistent, and the three edge sources give exactly the true torso neighborhood. Each $\Pi$ instance therefore accepts. Hence R5 passes and every vertex accepts.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Soundness follows from Lemma~\ref{lem:sound} and completeness from Lemma~\ref{lem:complete}. To bound the length, there are at most $n$ decomposition nodes because margins are disjoint and nonempty. Thus all depths and counters are at most $n$ in the honest assignment. Leader, parent and adhesion identifiers have $O(\log(n+1))$ bits. Each torso has at most $n$ vertices; by Lemma~\ref{lem:aux}, including the certified renumbering, every honest $\Pi$ label has length $O(\log(n+1))$. A record has at most three adhesion identifiers and at most six such labels. Each holder adds at most four counters to a record. With self-delimiting encoding, any integer field of magnitude at most a fixed polynomial in $n+1$ still occupies $O(\log(n+1))$ bits, and the length prefix of a label of $O(\log(n+1))$ bits contributes at most that order. By Lemma~\ref{lem:congestion}, each vertex stores at most five non-root records plus one root record, one home label, its own identifier, and two constant-size record indices. The total is $O(\log(n+1))$ bits per vertex. All verification is one-round and deterministic by construction.
+\end{proof}
+
+\begin{corollary}
+The asymptotic worst-case certificate complexity of $K_5$-minor-freeness in the stated model is $\Theta(\log n)$.
+\end{corollary}
+\begin{proof}
+Combine Theorem~\ref{thm:main} with the published logarithmic lower bound for excluding any fixed 2-connected minor \cite{bfp}. The graph $K_5$ is 2-connected.
+\end{proof}
+
+\section{Formal verification and reproducibility}
+The unified proof uses Lean 4.35.0-rc3 and its pinned mathlib revision. The following correspondence identifies the proofs and executable components that the build checks.
+\begin{description}[style=nextline,leftmargin=1em]
+\item[Triangle replacement and routing.] \texttt{TriangleAbsorber} proves the decreasing-bridge argument for walks assuming the full-bridge and edge-source hypotheses. \texttt{LinkRouting} derives margin connectivity in the routing graph and the exclusion of a child that supplies its parent's boundary pair. \texttt{K5Core} checks the two explicit Wagner routes and the congestion recurrence assuming the per-edge transition bounds.
+\item[Reconstruction and local views.] \texttt{K5Core} proves record uniqueness from descent hypotheses, intersection and coverage facts. \texttt{Labels} proves equality of the reconstructed labeled neighborhoods under explicit visibility and label-consistency hypotheses.
+\item[Clique-sum soundness.] \texttt{CliqueSum} uses the branch-set model from \texttt{MainTarget}. The theorem \texttt{cliqueSum\_localizes} places a $K_5$ model on one side whenever every edge lies on one side and the overlap induces a clique. The proof restricts each branch set to the chosen side and compresses excursions through its complement. Keeping isolated vertices outside that side changes no $K_5$ model: each of its five connected branch sets needs an edge to another set. The corollary \texttt{subgraph\_of\_gluing\_free} iterates this operation over a finite binary gluing certificate and passes to a subgraph by monotonicity of branch-set models. The reconstruction in \texttt{GlobalSoundness} supplies the corresponding localization argument for the accepted records.
+\item[Binary fields.] \texttt{FieldCodec} implements the integer field above. Its parser recovers the integer and the exact residual bit string; its encoder uses at most $2(\lfloor\log_2 m\rfloor+1)+1$ bits for $m>0$ and one bit for zero. The decoder alone accepts redundant encodings. The outer format's canonicality test is specified in Section~7.
+\end{description}
+\paragraph{Executable soundness.} \texttt{Verifier.lean} parses the binary record format and executes R0--R5 on a multiset of neighbor certificates. The callback used in the assembly is \texttt{rankedTourVerifier}. It decodes contour intervals and edge packets following the DFS unfolding and edge-certificate approach of \cite{planar}. From local acceptance the build reconstructs a unique owner of each contour position, checks both endpoints of every packet, and verifies the absence of crossing edges in the unfolded graph. The two-page graph adds an edge on the other page between consecutive visits to the same vertex. These edges do not cross, and the branch sets of a minor model in the original graph lift to connected branch sets in the two-page graph.
+
+\paragraph{Parity argument.} \texttt{TwoPageParity} and \texttt{TwoPageMinor} verify the exclusion of a $K_5$ minor in a two-page graph. In a putative model, choose one representative in each branch set and route each of the ten edges of $K_5$ between its representatives. Routes of independent edges have disjoint vertices. Compute, modulo two, the sum of crossings over the fifteen pairs of independent edges. For a pair of routes, the proof expands the count into the alternation indicator of the four representatives and two terms from the pages of the individual arcs. For each edge of $K_5$, the three independent edges form a triangle, so each representative of this triangle contributes twice to the page term. The representative terms group into five quadruples, each contributing one. The resulting odd parity contradicts the absence of crossings on either page. This argument establishes the graph-theoretic soundness required by the verifier without additional geometric hypotheses.
+
+\paragraph{Construction checked from normalized bags.} \texttt{ForestCones} and \texttt{ConeProjection} derive the cone separation and the connected margins of the torsos from the rooted bag relations and the sanity conditions. \texttt{NormalizedProxy} and \texttt{ProxyBridges} remove triangular virtual edges using the bridge conclusion of Lemma~\ref{lem:nonmerge}. The local routes, their expansion, and the accounting of inherited requests are checked in \texttt{WagnerPaths}, \texttt{LinkRealization}, and \texttt{RouteRealization}. The formal construction can seed all link children of each non-root node and forward all inherited requests to all link children at P-nodes. This preserves the per-child bounds in Lemma~\ref{lem:congestion}. At V-nodes the two routes and the balanced split are used as before.
+
+\paragraph{Construction of labels from unfolded drawings.} \texttt{ContourNumbering} derives depth, preorder rank and subtree size from the contour intervals and verifies the emitted numbering. \texttt{GeometricTour} and \texttt{PlanarFromDrawing} turn unlabelled noncrossing edge placements on the contour, with the degree bound for edge-packet donation, into accepting logarithmic labels, also when the torso is disconnected.
+
+\paragraph{Splitting cones.} \texttt{RootedBags} chooses the closest bag to the root containing each vertex and recovers the original completed torso. \texttt{RawCones} retains each connected component of a cone that meets its margin. \texttt{RegionForest} uses inclusion among the retained regions to build a new rooted bag forest. Each surviving cone is connected, each boundary vertex has a real neighbor in the cone, and each new torso is a subgraph of its corresponding original torso. This last result covers a new child whose closest surviving ancestor skips several original indices.
+
+\paragraph{Finite Wagner replacements.} \texttt{WagnerRepair} checks the three bags for deleting the chord $04$, the common three-vertex adhesion, edge coverage, and containment of each old clique in one of the three bags. It checks noncrossing two-page drawings for the three completed pieces and for the template with one cycle edge removed, and for the cycle with at most two chords. The file also checks the rotations of the template and classifies each subgraph into the full template, a subgraph of the template with a cycle edge removed, a template with one chord removed, or a subgraph of the cycle with at most two chords. These results verify the finite replacement data. \texttt{BagReplacement} and \texttt{ChordReplacement} now verify the insertion at one node: each old adhesion is preserved, unaffected torsos are equal, and every new torso is contained in its checked template. \texttt{SplitChordRepair} applies the operation after component splitting and proves that the old cones and their boundary contacts are preserved. \texttt{SplitStable} and \texttt{RepairStable} verify that splitting the newly inserted cones preserves every old torso outside the repair. \texttt{RepairIteration} formalizes global termination by strict decrease of the number of unresolved torsos.
+
+\paragraph{From clique sums to rooted bags.} \texttt{CliqueSumBags} turns any supplied clique-sum certificate into a rooted decomposition of the input subgraph, keeping all torso edges in the certificate supergraph. \texttt{WagnerInput} composes this conversion with component splitting. \texttt{SmallPlaneGlue} checks small-clique gluing in the forbidden-minor model, and \texttt{PlaneDegree} obtains the degree bound for packet donation from strict Euler sparsity.
+
+\paragraph{The merge step.} \texttt{ForestMerge} contracts a parent-child edge. The surviving cones and their connectivity and boundary contacts are unchanged, as are the torsos away from the merged parent. The merged torso is a subgraph of the union of the original two torsos. Given the planar gluing facts, \texttt{PlanarMerging} minimizes the number of bags among sane decompositions and derives both the small-adhesion restriction and the full-bridge condition.
+
+\paragraph{Planar gluing on triangular adhesions.}
+The formal proof works with finite rotation systems. In a plane map with a connected exterior, contract two edges of the triangle and cut the loop formed by the third. Switching a dart pair simultaneously in the rotation and edge permutations preserves their product, which is the face permutation. If the two ends of the loop were in the same component after cutting, the two additional permutation cycles would force a negative Euler defect. Thus the cut separates its two ends. All darts off the triangle are joined through the connected exterior, so one of the cut components consists only of triangle darts. The face permutation on that component follows the triangle. Reversing a rotation system supplies the opposite orientation. The proof in \texttt{TriangleFaceSurgery} splices two opposite triangular faces at their three corners and preserves Euler defect zero. \texttt{PlaneDartPruning} removes the duplicate darts. \texttt{TriangleClosure} applies this construction to the plane maps used in normalization, and \texttt{TriangleCoreGlue} handles additional exterior components by attaching them along smaller cliques.
+
+\paragraph{Unfolding a plane torso.}
+The contraction in \texttt{ContourInterlacement} joins distinct rotation cycles until one cycle remains. \texttt{ContourSpanningTree} keeps the invariant that the merged rotation cycles are the components of a forest and that its edge darts are exactly the darts fixed by the current pairing. At termination the forest is a spanning tree. \texttt{ContourLinearization} numbers the single cycle and proves that retained edge pairs have no alternating endpoints in that linear order. In \texttt{ContourTransitions}, passing a tree dart advances the visit and every other dart stays at its current vertex. Counting the previously visited tree darts yields a closed tree walk that uses each oriented tree edge once.
+
+For a tree edge oriented away from the first vertex, deleting the edge separates a child component. The two orientations of the edge occur exactly once each, so all visits to the child component form the interval between entry and departure. \texttt{EulerTreeCut} proves this interval property and \texttt{EulerTreeIntervals} orders the children by their first visits. Scanning the intervals from left to right assigns the visits after each child to the parent. \texttt{ContourProjection} preserves noncrossing when dart ranks are compressed to visit indices. \texttt{ContourPlacements} puts the two copies of each tree edge at consecutive positions and assigns the remaining edges to their corresponding visits. \texttt{RotationDegree} proves the hereditary degree bound for distributing the edge packets and treats the singleton case.
+
+\paragraph{Closed theorem and reproducibility.}
+The theorem in \texttt{UnifiedK5.lean} has no premises. Its formal name is \texttt{K5Audit.Local.logarithmicK5PLS}. Its proposition in \texttt{MainTarget.lean} quantifies over all finite simple graphs on $\mathrm{Fin}\,n$, including disconnected and empty graphs. It allows arbitrary injective identifiers in the soundness direction, and a fixed polynomial identifier bound in the certificate-length direction. It verifies an executable local checker and bounds honest label lengths by $C(\lfloor\log_2(n+1)\rfloor+1)$ for a constant $C$ depending on the identifier exponent. The unified build uses the pinned Lean proof of Wagner's structure theorem by Juan Pablo Traverso Gianini. The axiom audit of the closed theorem reports \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. From the source directory, run
+\begin{quote}
+\verb|bash external-wagner/check.sh --unified|
+\end{quote}
+\paragraph{AI assistance.} AI was used to revise the mathematical exposition, develop the Lean proofs and run the build. The archive includes the source, a build transcript and instructions for reproducing the checks. No independent peer review is recorded.
+\begin{thebibliography}{9}
+\bibitem{bfp} N. Bousquet, L. Feuilloley, and T. Pierron. Local certification of graph decompositions and applications to minor-free classes. \emph{Journal of Parallel and Distributed Computing}, 193:104954, 2024. \href{https://doi.org/10.1016/j.jpdc.2024.104954}{doi:10.1016/j.jpdc.2024.104954}. Preliminary version: OPODIS 2021, \href{https://doi.org/10.4230/LIPIcs.OPODIS.2021.22}{doi:10.4230/LIPIcs.OPODIS.2021.22}.
+\bibitem{planar} L. Feuilloley, P. Fraigniaud, P. Montealegre, I. Rapaport, \'{E}. R\'{e}mila, and I. Todinca. Compact distributed certification of planar graphs. \emph{Algorithmica}, 83:2215--2244, 2021. \href{https://doi.org/10.1007/s00453-021-00823-w}{doi:10.1007/s00453-021-00823-w}. Preprint: \href{https://arxiv.org/abs/2005.05863}{arXiv:2005.05863}.
+\bibitem{wagner} K. Wagner. \"Uber eine Eigenschaft der ebenen Komplexe. \emph{Mathematische Annalen}, 114:570--590, 1937.
+\bibitem{wood} D. R. Wood and J. A. Telle. Planar decompositions and the crossing number of graphs with an excluded minor. \emph{New York Journal of Mathematics}, 13:117--146, 2007.
+\bibitem{kuratowski} K. Kuratowski. Sur le probl\`eme des courbes gauches en topologie. \emph{Fundamenta Mathematicae}, 15:271--283, 1930.
+\bibitem{torso} J. Bar\'at. \emph{On the number of edges in a $K_5$-minor-free graph of given girth}. Discrete Mathematics (2024), Theorem 2.1. \href{https://doi.org/10.1016/j.disc.2024.114042}{doi:10.1016/j.disc.2024.114042}.
+\end{thebibliography}
+\clearpage
+\sloppy
+\section*{Formal verification of Theorem 1.1}
+Theorem~\ref{thm:main} answers Question~26 of Bousquet, Feuilloley and Pierron (OPODIS 2021, p.~22:15) affirmatively. One deterministic verifier decides locally from each vertex's identifier, its own bit string and the multiset of bit strings received from its neighbors. For arbitrary injective identifiers, acceptance everywhere implies that the graph excludes a $K_5$ minor. Conversely, for every fixed polynomial bound on the identifiers, each finite simple graph excluding a $K_5$ minor has accepting certificates of $O(\log(n+1))$ bits per vertex. The formal statement includes disconnected graphs and the empty graph.
+
+\paragraph{Independent check.} A fresh build of the archived Lean sources compiled 148 modules with Lean 4.35.0-rc3 and the pinned dependencies. We exported the closed theorem \texttt{K5Audit.Local.logarithmicK5PLS} and its dependencies to Nanoda 0.4.17. It checked all 17,090 declarations without errors. The only permitted axioms were \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\paragraph{Reproduction.} From the project directory, run
+\begin{quote}
+\verb|bash external-wagner/check.sh --unified|
+\end{quote}
+\texttt{MainTarget.lean} defines the proposition. The final proof is in \texttt{external-wagner/UnifiedK5.lean}. Corollary~9.2 combines this machine-checked upper bound with the published lower bound cited in the manuscript.
+\end{document}

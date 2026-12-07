@@ -1,0 +1,11 @@
+name = "K5Audit"
+version = "0.1.0"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.19.0"
+
+[[lean_lib]]
+name = "K5AuditProofs"
+roots = ["K5Core", "TriangleAbsorber", "LinkRouting", "Labels", "MainTarget", "CliqueSum", "FieldCodec", "Verifier", "RecordSoundness", "Reconstruction", "TorsoSoundness", "GlobalSoundness", "WagnerSoundness", "PlanarNumbering", "PlanarReduction", "CompletenessBridge", "CarrierCounters", "HonestSimulation", "RoutedCompleteness", "RequestRouting", "WalkExpansion", "DecompositionBridge", "OuterplanarCore", "OuterplanarVerifier", "OuterplanarCompleteness", "TourIntervals", "TourVerifier", "TourPackets", "TourReconstruction", "TourCodec", "TourQuotient", "TourCompleteness", "TourAssembly", "TwoPageParity", "TwoPageMinor", "RouteRealization", "WagnerPaths", "LinkRealization", "NormalizedProxy", "ConeProjection", "ProxyBridges", "ForestCones", "TorsoPacking", "NormalizedAssembly", "PacketDonation", "ContourCertificates", "ContourNumbering", "GeometricTour", "PlanarFromDrawing", "ForestMerge", "PlanarMerging", "RegionForest", "RawCones", "RootedBags", "WagnerRepair", "SplitClassification", "BagReplacement", "ChordReplacement", "CliqueSumBags", "SmallPlaneGlue", "PlaneDegree", "WagnerInput", "RootedTreeCore", "ReplacementCones", "SplitRootedBags", "SplitChordRepair", "SplitStable", "RepairStable", "RepairIteration", "WagnerAssembly", "TriangleCoreGlue", "ObstructionAssembly", "K33BookParity", "BookObstruction", "PlanarityModel"]

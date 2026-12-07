@@ -1,0 +1,41 @@
+diff --git a/LeanPool/K5MinorFreeChoosability/Planar/Embedding.lean b/LeanPool/K5MinorFreeChoosability/Planar/Embedding.lean
+index 5f43c8c..c818bfa 100644
+--- a/LeanPool/K5MinorFreeChoosability/Planar/Embedding.lean
++++ b/LeanPool/K5MinorFreeChoosability/Planar/Embedding.lean
+@@ -6,6 +6,7 @@ Authors: Juan Pablo Traverso Gianini
+ module
+ 
+ public import LeanPool.K5MinorFreeChoosability.Planar.Hypermap
++public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+ 
+ /-!
+ # Combinatorial plane embeddings of simple graphs
+diff --git a/LeanPool/K5MinorFreeChoosability/Planar/Orbits.lean b/LeanPool/K5MinorFreeChoosability/Planar/Orbits.lean
+index 2f12698..cd2d621 100644
+--- a/LeanPool/K5MinorFreeChoosability/Planar/Orbits.lean
++++ b/LeanPool/K5MinorFreeChoosability/Planar/Orbits.lean
+@@ -5,7 +5,8 @@ Authors: Juan Pablo Traverso Gianini
+ -/
+ module
+ 
+-public import Mathlib
++public import Mathlib.Tactic
++public import Mathlib.GroupTheory.Perm.Cycle.Type
+ 
+ /-!
+ # Counting orbits of permutations
+diff --git a/LeanPool/K5MinorFreeChoosability/Reach.lean b/LeanPool/K5MinorFreeChoosability/Reach.lean
+index 7218eea..7db3fc0 100644
+--- a/LeanPool/K5MinorFreeChoosability/Reach.lean
++++ b/LeanPool/K5MinorFreeChoosability/Reach.lean
+@@ -6,7 +6,9 @@ Authors: Juan Pablo Traverso Gianini
+ module
+ 
+ public import LeanPool.K5MinorFreeChoosability.Basic
+-public import Mathlib
++public import Mathlib.Tactic
++public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
++public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+ 
+ /-!
+ # Reachability inside a vertex set

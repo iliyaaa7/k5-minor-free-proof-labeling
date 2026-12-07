@@ -1,0 +1,254 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+ℹ [1/543] Replayed K5Core
+info: ././././K5Core.lean:271:0: 'K5Audit.congestion_chain' depends on axioms: [propext, Quot.sound]
+info: ././././K5Core.lean:272:0: 'K5Audit.wagner_two_routes' depends on axioms: [propext]
+info: ././././K5Core.lean:273:0: 'K5Audit.unique_record' depends on axioms: [propext, Quot.sound]
+info: ././././K5Core.lean:274:0: 'K5Audit.exact_parent_intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././K5Core.lean:275:0: 'K5Audit.exact_simulated_edges' does not depend on any axioms
+ℹ [523/543] Replayed TriangleAbsorber
+info: ././././TriangleAbsorber.lean:175:0: 'K5Audit.Triangle.smaller_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././TriangleAbsorber.lean:176:0: 'K5Audit.Triangle.triangle_absorber' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [524/543] Replayed LinkRouting
+info: ././././LinkRouting.lean:76:0: 'K5Audit.Triangle.link_margin_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [525/543] Replayed Labels
+info: ././././Labels.lean:53:0: 'K5Audit.exact_labeled_view' does not depend on any axioms
+ℹ [649/1112] Replayed MainTarget
+info: ././././MainTarget.lean:49:0: K5Audit.Target.logarithmicK5PLS : Prop
+ℹ [650/1112] Replayed CliqueSum
+info: ././././CliqueSum.lean:160:0: 'K5Audit.Target.subgraph_of_gluing_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././CliqueSum.lean:161:0: 'K5Audit.Target.cliqueSum_localizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [651/1112] Replayed FieldCodec
+info: ././././FieldCodec.lean:52:0: 'K5Audit.Codec.parse_encode' depends on axioms: [propext, Quot.sound]
+info: ././././FieldCodec.lean:53:0: 'K5Audit.Codec.length_encode' depends on axioms: [propext, Quot.sound]
+⚠ [654/1112] Replayed Verifier
+info: ././././Verifier.lean:300:0: 'K5Audit.Local.decode_encode' depends on axioms: [propext, Quot.sound]
+info: ././././Verifier.lean:301:0: 'K5Audit.Local.encode_length_le' depends on axioms: [propext, Quot.sound]
+warning: ././././Verifier.lean:363:2: try 'simp' instead of 'simpa'
+note: this linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: ././././Verifier.lean:540:59: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+info: ././././Verifier.lean:690:0: 'K5Audit.Local.verifyList_authenticates' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verifier.lean:885:0: 'K5Audit.Local.wagner_accepts_template' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verifier.lean:977:0: 'K5Audit.Local.check_authenticates_identifier' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verifier.lean:978:0: 'K5Audit.Local.check_agrees_on_root' depends on axioms: [propext, Quot.sound]
+info: ././././Verifier.lean:979:0: 'K5Audit.Local.acceptsSingleton' depends on axioms: [propext, Lean.ofReduceBool, Quot.sound]
+ℹ [655/1112] Replayed RecordSoundness
+info: ././././RecordSoundness.lean:227:0: 'K5Audit.Local.AcceptedViews.uniqueRecord' depends on axioms: [propext, Quot.sound]
+info: ././././RecordSoundness.lean:228:0: 'K5Audit.Local.AcceptedViews.boundaryVisible' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [656/1112] Replayed Reconstruction
+info: ././././Reconstruction.lean:231:0: 'K5Audit.Local.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Reconstruction.lean:232:0: 'K5Audit.Local.bag_runs_torso_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Reconstruction.lean:233:0: 'K5Audit.Local.reaches_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Reconstruction.lean:234:0: 'K5Audit.Local.occurrences_reach_home' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Reconstruction.lean:235:0: 'K5Audit.Local.bag_intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Reconstruction.lean:236:0: 'K5Audit.Local.bags_cover_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [657/1112] Replayed TorsoSoundness
+info: ././././TorsoSoundness.lean:286:0: 'K5Audit.Local.executable_torso_view' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [667/1112] Replayed GlobalSoundness
+info: ././././GlobalSoundness.lean:149:0: 'K5Audit.Local.accepted_is_minor_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././GlobalSoundness.lean:150:0: 'K5Audit.Local.minor_localizes_to_torso' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [707/1112] Replayed WagnerSoundness
+info: ././././WagnerSoundness.lean:229:0: 'K5Audit.Local.accepted_is_minor_free_of_planar' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [708/1112] Replayed PlanarNumbering
+info: ././././PlanarNumbering.lean:124:0: 'K5Audit.Local.PreorderTree.rank_bijection' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././PlanarNumbering.lean:349:0: 'K5Audit.Local.NumberingView.certified_bijection' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././PlanarNumbering.lean:400:0: 'K5Audit.Local.planar_checked_component' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [709/1112] Replayed PlanarReduction
+info: ././././PlanarReduction.lean:124:0: 'K5Audit.Local.accepted_is_minor_free_of_ranked' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [710/1112] Replayed CompletenessBridge
+info: ././././CompletenessBridge.lean:113:0: 'K5Audit.Local.StructuredWitness.to_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././CompletenessBridge.lean:114:0: 'K5Audit.Local.logarithmicK5PLS_of_ranked_and_structured' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [822/1112] Replayed CarrierCounters
+info: ././././CarrierCounters.lean:85:0: 'K5Audit.Local.carrier_counters' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [823/1112] Replayed HonestSimulation
+info: ././././HonestSimulation.lean:102:0: 'K5Audit.Local.simulatedInput_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [824/1112] Replayed RequestRouting
+warning: ././././RequestRouting.lean:130:10: try 'simp at initial' instead of 'simpa using initial'
+note: this linter can be disabled with `set_option linter.unnecessarySimpa false`
+info: ././././RequestRouting.lean:193:0: 'K5Audit.RequestTree.holder_cardinality' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././RequestRouting.lean:194:0: 'K5Audit.RequestTree.requests_valid' depends on axioms: [propext, Quot.sound]
+info: ././././RequestRouting.lean:195:0: 'K5Audit.RequestTree.requests_bound' depends on axioms: [propext, Quot.sound]
+ℹ [825/1112] Replayed RoutedCompleteness
+info: ././././RoutedCompleteness.lean:527:0: 'K5Audit.Local.RoutedPresentation.logarithmicK5PLS_of_ranked_and_routed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: ././././RoutedCompleteness.lean:528:0: 'K5Audit.Local.RoutedPresentation.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././RoutedCompleteness.lean:529:0: 'K5Audit.Local.RoutedPresentation.toStructuredWitness' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [826/1112] Replayed WalkExpansion
+info: ././././WalkExpansion.lean:134:0: 'K5Audit.carrier_of_expanded_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././WalkExpansion.lean:135:0: 'K5Audit.RoutedWalk.expands_to_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [829/1112] Replayed DecompositionBridge
+info: ././././DecompositionBridge.lean:328:0: 'K5Audit.Local.ExpandedDecomposition.logarithmicK5PLS_of_ranked_and_expanded' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: ././././DecompositionBridge.lean:329:0: 'K5Audit.Local.ExpandedDecomposition.toRouted' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [830/1112] Replayed OuterplanarCore
+info: ././././OuterplanarCore.lean:181:0: 'K5Audit.PathChecks.noCrossings' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [831/1112] Replayed OuterplanarVerifier
+info: ././././OuterplanarVerifier.lean:194:0: 'K5Audit.Local.pathOuterplanarVerifier_noCrossings' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././OuterplanarVerifier.lean:195:0: 'K5Audit.Local.pathVertexCheck_sound' depends on axioms: [propext, Quot.sound]
+ℹ [832/1112] Replayed OuterplanarCompleteness
+info: ././././OuterplanarCompleteness.lean:341:0: 'K5Audit.pathChecks_of_nonCrossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././OuterplanarCompleteness.lean:342:0: 'K5Audit.pathVertexCheck_complete' depends on axioms: [propext, Quot.sound]
+info: ././././OuterplanarCompleteness.lean:343:0: 'K5Audit.pathOuterplanarVerifier_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [833/1112] Replayed TourIntervals
+info: ././././TourIntervals.lean:267:0: 'K5Audit.Local.tourSlots_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././TourIntervals.lean:268:0: 'K5Audit.Local.TourTree.has_owner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././TourIntervals.lean:269:0: 'K5Audit.Local.TourTree.unique_owner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././TourIntervals.lean:270:0: 'K5Audit.Local.TourTree.consecutive_owners' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././TourIntervals.lean:271:0: 'K5Audit.Local.TourTree.no_alternation' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [834/1112] Replayed TourVerifier
+info: ././././TourVerifier.lean:146:0: 'K5Audit.Local.recoverTour_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [835/1112] Replayed TourPackets
+info: ././././TourPackets.lean:148:0: 'K5Audit.Local.resolvePackets_swap' depends on axioms: [propext, Quot.sound]
+info: ././././TourPackets.lean:149:0: 'K5Audit.Local.collectTourEdges_spec' depends on axioms: [propext, Quot.sound]
+info: ././././TourPackets.lean:150:0: 'K5Audit.Local.rankedTourCheck_spec' depends on axioms: [propext, Quot.sound]
+ℹ [836/1112] Replayed TourReconstruction
+info: ././././TourReconstruction.lean:138:0: 'K5Audit.Local.rankedTourCheck_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [837/1112] Replayed TourCodec
+info: ././././TourCodec.lean:280:0: 'K5Audit.Local.encodeTourLabel_length' depends on axioms: [propext, Quot.sound]
+info: ././././TourCodec.lean:281:0: 'K5Audit.Local.rankedTourVerifier_on_encoded' depends on axioms: [propext, Quot.sound]
+info: ././././TourCodec.lean:282:0: 'K5Audit.Local.decodeTourLabel_encode' depends on axioms: [propext, Quot.sound]
+info: ././././TourCodec.lean:283:0: 'K5Audit.Local.rankedTourVerifier_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [838/1112] Replayed TourQuotient
+info: ././././TourQuotient.lean:218:0: 'K5Audit.Local.TourLift.joins_noCrossings' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././TourQuotient.lean:219:0: 'K5Audit.Local.TourLift.k5_lifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././TourQuotient.lean:220:0: 'K5Audit.Local.rankedTourVerifier_sound_of_twoPage' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [839/1112] Replayed TourCompleteness
+info: ././././TourCompleteness.lean:49:0: 'K5Audit.Local.rankedTourVerifier_accepts_contour' depends on axioms: [propext, Quot.sound]
+ℹ [1119/1169] Replayed TwoPageMinor
+info: ././././TwoPageMinor.lean:224:0: 'K5Audit.Local.TwoPageParity.twoPageSound' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1120/1169] Replayed TourAssembly
+info: ././././TourAssembly.lean:36:0: 'K5Audit.Local.rankedTourVerifier_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././TourAssembly.lean:37:0: 'K5Audit.Local.tourVerifier_accepted_is_minor_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././TourAssembly.lean:38:0: 'K5Audit.Local.logarithmicK5PLS_of_expanded' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1121/1169] Replayed RouteRealization
+info: ././././RouteRealization.lean:290:0: 'K5Audit.Local.RouteSystem.expand_request' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././RouteRealization.lean:291:0: 'K5Audit.Local.RouteSystem.toExpanded' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1122/1169] Replayed WagnerPaths
+info: ././././WagnerPaths.lean:113:0: 'K5Audit.Local.wagner_proxy_walks' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1123/1169] Replayed LinkRealization
+info: ././././LinkRealization.lean:91:0: 'K5Audit.Local.LinkLayout.toExpanded' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1124/1169] Replayed NormalizedProxy
+info: ././././NormalizedProxy.lean:247:0: 'K5Audit.Local.ForestBags.toLinkLayout' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1125/1169] Replayed ConeProjection
+info: ././././ConeProjection.lean:156:0: 'K5Audit.Local.SaneCones.torso_margin_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././ConeProjection.lean:157:0: 'K5Audit.Local.SaneCones.torso_boundary_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1126/1169] Replayed ProxyBridges
+info: ././././ProxyBridges.lean:151:0: 'K5Audit.Local.ForestBags.expandNormalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1127/1169] Replayed ForestCones
+info: ././././ForestCones.lean:119:0: 'K5Audit.Local.ForestBags.saneConesOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1128/1169] Replayed TorsoPacking
+info: ././././TorsoPacking.lean:105:0: 'K5Audit.Local.wagner_certificate_of_exceptional' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1130/1169] Replayed CliqueSumBags
+info: ././././CliqueSumBags.lean:315:0: 'K5Audit.Local.RootedPieceTree.exists_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././CliqueSumBags.lean:316:0: 'K5Audit.Local.rooted_of_clique_sum_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1140/1169] Replayed NormalizedAssembly
+info: ././././NormalizedAssembly.lean:89:0: 'K5Audit.Local.logarithmicK5PLS_of_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1141/1169] Replayed PacketDonation
+info: ././././PacketDonation.lean:170:0: 'K5Audit.Local.order_of_degenerate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././PacketDonation.lean:171:0: 'K5Audit.Local.PacketDonation.resolve_on_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1142/1169] Replayed ContourCertificates
+info: ././././ContourCertificates.lean:88:0: 'K5Audit.Local.rankedTourVerifier_certificates_of_contour' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1143/1169] Replayed ContourNumbering
+info: ././././ContourNumbering.lean:396:0: 'K5Audit.Local.TourTree.preorder' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1144/1169] Replayed GeometricTour
+info: ././././GeometricTour.lean:275:0: 'K5Audit.Local.DrawnTour.certifies' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1145/1169] Replayed PlanarFromDrawing
+info: ././././PlanarFromDrawing.lean:186:0: 'K5Audit.Local.planarTorsoCompleteness_contour' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././PlanarFromDrawing.lean:187:0: 'K5Audit.Local.logarithmicK5PLS_of_normalized_drawings' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1146/1169] Replayed ForestMerge
+info: ././././ForestMerge.lean:363:0: 'K5Audit.Local.ForestBags.merge_parent_torso_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././ForestMerge.lean:364:0: 'K5Audit.Local.ForestBags.merge_other_torso' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././ForestMerge.lean:366:0: 'K5Audit.Local.ForestBags.merge_cone' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././ForestMerge.lean:367:0: 'K5Audit.Local.ForestBags.merge_keeps_sanity' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1147/1169] Replayed PlanarMerging
+info: ././././PlanarMerging.lean:245:0: 'K5Audit.Local.logarithmicK5PLS_of_plane_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././PlanarMerging.lean:246:0: 'K5Audit.Local.normalized_of_sane' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././PlanarMerging.lean:247:0: 'K5Audit.Local.logarithmicK5PLS_of_sane_drawings' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [1148/1169] Replayed RegionForest
+warning: ././././RegionForest.lean:120:2: try 'simp' instead of 'simpa'
+note: this linter can be disabled with `set_option linter.unnecessarySimpa false`
+info: ././././RegionForest.lean:270:0: 'K5Audit.Local.RegionFamily.cone_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././RegionForest.lean:271:0: 'K5Audit.Local.RegionFamily.sane_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././RegionForest.lean:272:0: 'K5Audit.Local.RegionFamily.sane_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1149/1169] Replayed RawCones
+info: ././././RawCones.lean:331:0: 'K5Audit.Local.RawBags.split_torso_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././RawCones.lean:332:0: 'K5Audit.Local.RawBags.split_sane_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1150/1169] Replayed RootedBags
+info: ././././RootedBags.lean:44:0: 'K5Audit.Local.RootedTreeBags.raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././RootedBags.lean:45:0: 'K5Audit.Local.RootedTreeBags.split_torso_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1151/1169] Replayed WagnerRepair
+info: ././././WagnerRepair.lean:273:0: 'K5Audit.Local.WagnerRepair.old_clique_fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././WagnerRepair.lean:274:0: 'K5Audit.Local.WagnerRepair.cycleDeletion_noncrossing' depends on axioms: [propext]
+info: ././././WagnerRepair.lean:275:0: 'K5Audit.Local.WagnerRepair.pieces_noncrossing' depends on axioms: [propext, Quot.sound]
+info: ././././WagnerRepair.lean:276:0: 'K5Audit.Local.WagnerRepair.rotate_delete' depends on axioms: [propext]
+info: ././././WagnerRepair.lean:277:0: 'K5Audit.Local.WagnerRepair.twoChords_noncrossing' depends on axioms: [propext, Quot.sound]
+info: ././././WagnerRepair.lean:278:0: 'K5Audit.Local.WagnerRepair.subgraph_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1152/1169] Replayed SplitClassification
+info: ././././SplitClassification.lean:69:0: 'K5Audit.Local.RawBags.split_exceptional_of_all_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SplitClassification.lean:70:0: 'K5Audit.Local.sane_of_classified_rooted' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [1153/1169] Replayed BagReplacement
+warning: ././././BagReplacement.lean:163:6: try 'simp' instead of 'simpa'
+note: this linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: ././././BagReplacement.lean:165:8: try 'simp' instead of 'simpa'
+note: this linter can be disabled with `set_option linter.unnecessarySimpa false`
+info: ././././BagReplacement.lean:332:0: 'K5Audit.Local.BagReplacement.rooted' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././BagReplacement.lean:333:0: 'K5Audit.Local.BagReplacement.adhesion_child' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././BagReplacement.lean:334:0: 'K5Audit.Local.BagReplacement.outside_torso_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././BagReplacement.lean:335:0: 'K5Audit.Local.BagReplacement.new_torso_sources' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [1154/1169] Replayed ChordReplacement
+warning: ././././ChordReplacement.lean:68:6: unused variable `u`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+warning: ././././ChordReplacement.lean:68:11: unused variable `v`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+info: ././././ChordReplacement.lean:202:0: 'K5Audit.Local.WagnerRepair.ChordTorso.ofChord' depends on axioms: [propext, Quot.sound]
+info: ././././ChordReplacement.lean:203:0: 'K5Audit.Local.WagnerRepair.ChordTorso.replacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././ChordReplacement.lean:204:0: 'K5Audit.Local.WagnerRepair.ChordTorso.refined_torso_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././ChordReplacement.lean:205:0: 'K5Audit.Local.WagnerRepair.ChordTorso.refined_noncrossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././ChordReplacement.lean:206:0: 'K5Audit.Local.WagnerRepair.ChordTorso.unaffected_torso_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1155/1169] Replayed SmallPlaneGlue
+info: ././././SmallPlaneGlue.lean:115:0: 'K5Audit.Local.excludes_union_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1156/1169] Replayed WagnerInput
+info: ././././WagnerInput.lean:48:0: 'K5Audit.Local.split_classified_of_wagner_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././WagnerInput.lean:49:0: 'K5Audit.Local.split_classified_of_wagner_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1157/1169] Replayed ReplacementCones
+info: ././././ReplacementCones.lean:69:0: 'K5Audit.Local.BagReplacement.old_cone_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1158/1169] Replayed SplitRootedBags
+info: ././././SplitRootedBags.lean:139:0: 'K5Audit.Local.ForestBags.toRooted_torso' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SplitRootedBags.lean:140:0: 'K5Audit.Local.ForestBags.toRooted_cone' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1159/1169] Replayed SplitChordRepair
+info: ././././SplitChordRepair.lean:33:0: 'K5Audit.Local.WagnerRepair.repairForest' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SplitChordRepair.lean:34:0: 'K5Audit.Local.WagnerRepair.repair_preserves_cone' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SplitChordRepair.lean:35:0: 'K5Audit.Local.WagnerRepair.repair_preserves_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1160/1169] Replayed SplitStable
+info: ././././SplitStable.lean:105:0: 'K5Audit.Local.RawBags.whole_torso' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1161/1169] Replayed RepairStable
+info: ././././RepairStable.lean:69:0: 'K5Audit.Local.WagnerRepair.old_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././RepairStable.lean:70:0: 'K5Audit.Local.WagnerRepair.unaffected_after_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1162/1169] Replayed RepairIteration
+info: ././././RepairIteration.lean:214:0: 'K5Audit.Local.WagnerRepair.RepairState.decrease' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././RepairIteration.lean:215:0: 'K5Audit.Local.WagnerRepair.sane_of_wagner_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1163/1169] Replayed WagnerAssembly
+info: ././././WagnerAssembly.lean:66:0: 'K5Audit.Local.WagnerRepair.finite_planarity_of_books' depends on axioms: [propext, Quot.sound]
+info: ././././WagnerAssembly.lean:67:0: 'K5Audit.Local.WagnerRepair.logarithmicK5PLS_of_wagner_and_plane_model' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ℹ [1164/1169] Replayed TriangleCoreGlue
+info: ././././TriangleCoreGlue.lean:266:0: 'K5Audit.Local.triangle_glue_of_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1165/1169] Replayed ObstructionAssembly
+info: ././././ObstructionAssembly.lean:39:0: 'K5Audit.Local.logarithmicK5PLS_of_obstruction_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [1166/1169] Replayed K33BookParity
+warning: ././././K33BookParity.lean:191:43: try 'simp at odd' instead of 'simpa using odd'
+note: this linter can be disabled with `set_option linter.unnecessarySimpa false`
+info: ././././K33BookParity.lean:193:0: 'K5Audit.Local.TwoPageParity.k33_routes_cross' depends on axioms: [propext, Quot.sound]
+info: ././././K33BookParity.lean:194:0: 'K5Audit.Local.TwoPageParity.twoPageK33Sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1167/1169] Replayed BookObstruction
+info: ././././BookObstruction.lean:128:0: 'K5Audit.Local.obstruction_book_planarity' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././BookObstruction.lean:129:0: 'K5Audit.Local.logarithmicK5PLS_of_wagner_source_and_connected_geometry' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ℹ [1168/1169] Built PlaneDegree
+info: ././././PlaneDegree.lean:59:0: 'K5Audit.Local.min_degree_of_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././PlaneDegree.lean:60:0: 'K5Audit.Local.contour_of_drawing_and_sparsity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully.
