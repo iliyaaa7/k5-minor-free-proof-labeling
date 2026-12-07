@@ -1,33 +1,39 @@
-# گواهی‌گذاری محلی برای گراف‌های بدون مینور K5
+# Logarithmic Proof-Labeling for K₅-Minor-Free Graphs
 
-گردآورندگان **Iliya Ravesh** و **[Ali Tavakoli](https://github.com/Alii-Tavakolii)**. مسئول مکاتبات: **Iliya Ravesh**
+Contributors: **Iliya Ravesh** (corresponding contributor) and **[Ali Tavakoli](https://github.com/Alii-Tavakolii)**.
 
-**مشارکت ابزار هوش مصنوعی.** از ChatGPT، محصول [OpenAI](https://github.com/openai)، برای بازبینی متن برهان، توسعهٔ اثبات‌های Lean و اجرای وارسی استفاده شد.
+This project proves that a single deterministic one-round verifier can certify that a finite simple graph has no K₅ minor. With unique, polynomially bounded vertex identifiers, every K₅-minor-free graph admits accepting certificates of `O(log(n + 1))` bits per vertex. If the graph contains a K₅ minor, at least one vertex rejects for every assignment of finite certificates. The formal statement also covers disconnected and empty graphs.
 
-قضیهٔ `K5Audit.Local.logarithmicK5PLS` در فایل
-`external-wagner/UnifiedK5.lean` ثابت می‌کند که برای گراف‌های سادهٔ متناهی، یک گواهی‌سنج قطعی یک‌دوره‌ای برای نبود مینور $K_5$ وجود دارد. برای هر کران چندجمله‌ایِ ثابت روی شناسه‌ها، طول گواهی هر رأس در ورودی‌های مجاز $O(\log(n+1))$ است. جهت صحت روی گواهی‌های بیتی با طول دلخواه برقرار است. تعریف کامل گزاره در `MainTarget.lean` آمده است.
+The result answers Question 26 of Bousquet, Feuilloley, and Pierron at OPODIS 2021. The Lean theorem formalizes the upper bound. The manuscript obtains asymptotic optimality by combining that bound with the published lower bound.
 
-## بازتولید اثبات
+- [Manuscript (PDF)](K5_Proof_Labeling_Lean_Verified.pdf) and [LaTeX source](Manuscript.tex)
+- [Formal statement](MainTarget.lean) and [closed Lean theorem](external-wagner/UnifiedK5.lean), named `K5Audit.Local.logarithmicK5PLS`
+- [Unified build transcript](external-wagner/lean-unified-build.log)
 
-با Bash، Git، Python 3 و Elan این دستور را از پوشهٔ `K5` اجرا کنید.
+## Verify the proof
+
+Install Bash, Git, Python 3, and [Elan](https://github.com/leanprover/elan). From the repository root, run:
 
 ```sh
 bash external-wagner/check.sh --unified
 ```
 
-این دستور از Lean **4.35.0-rc3** و نسخهٔ قفل‌شدهٔ mathlib استفاده می‌کند. نسخهٔ مورد استفاده از فرمال‌سازی واگنر اثر **Juan Pablo Traverso Gianini** به شناسهٔ
-`5b262124ae6c99661cf1e75bd0351cc7faab80c5` قفل شده است. برنامه وابستگی‌ها را می‌سازد و خروجی `#print axioms` را برای نام کامل قضیهٔ نهایی بررسی می‌کند. این بررسی فقط `propext`، `Classical.choice` و `Quot.sound` را می‌پذیرد. گزارش ساخت در `external-wagner/lean-unified-build.log` است.
+The script uses Lean **4.35.0-rc3** and a pinned mathlib revision. It checks out Juan Pablo Traverso Gianini’s formalization of Wagner’s structure theorem at commit `5b262124ae6c99661cf1e75bd0351cc7faab80c5`. The build requires network access to fetch the pinned dependencies.
 
-ساخت قدیمی با `lake build K5AuditProofs` و Lean 4.19.0 برای بخش اصلی گواهی‌سنج در دسترس است. برای بازتولید قضیهٔ نهایی از دستور یکپارچهٔ بالا استفاده کنید. آزمون متناهی `python3 check_finite.py` به NetworkX نیاز دارد.
+The archived build compiled 148 modules. The script checks that the final theorem depends only on the standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`. Nanoda 0.4.17 independently checked the exported theorem and its dependencies, totaling 17,090 declarations, without errors.
 
-## مسیر اثبات
+The historical build with `lake build K5AuditProofs` and Lean 4.19.0 covers the earlier verifier development. Use the unified command above to check the final theorem. The optional finite checks, `python3 check_finite.py`, require NetworkX.
 
-| گام | فایل‌های اصلی |
+## Proof map
+
+| Step | Main files |
 | --- | --- |
-| وجود تجزیهٔ اولیه، شکستن مؤلفه‌ها و جایگزینی کیسه‌ها | `WagnerObstructionSource.lean`، `WagnerInput.lean`، `ChordReplacement.lean`، `RepairIteration.lean` |
-| چسباندن تورسوهای مسطح | `TriangleCoreGlue.lean`، `TriangleFacial.lean`، `FacialTriangleGlue.lean`، `TriangleClosure.lean` |
-| درخت پوشا، ترتیب یال‌ها و نبود تقاطع | `ContourSpanningTree.lean`، `ContourLinearization.lean`، `ContourProjection.lean` |
-| پیمایش بسته، ترتیب فرزندان و جایگاه‌های رسم | `ContourTransitions.lean`، `EulerTreeCut.lean`، `EulerTreeIntervals.lean`، `ContourExtraction.lean` |
-| ساخت گواهی کوتاه و صحت گواهی‌سنج | `PlanarFromDrawing.lean`، `RotationDegree.lean`، `TourAssembly.lean`، `UnifiedK5.lean` |
+| Wagner decomposition, component splitting, and bag replacement | [WagnerObstructionSource](external-wagner/WagnerObstructionSource.lean), [WagnerInput](WagnerInput.lean), [ChordReplacement](ChordReplacement.lean), [RepairIteration](RepairIteration.lean) |
+| Gluing planar torsos | [TriangleCoreGlue](TriangleCoreGlue.lean), [TriangleFacial](external-wagner/TriangleFacial.lean), [FacialTriangleGlue](external-wagner/FacialTriangleGlue.lean), [TriangleClosure](external-wagner/TriangleClosure.lean) |
+| Spanning tree, edge ordering, and noncrossing | [ContourSpanningTree](external-wagner/ContourSpanningTree.lean), [ContourLinearization](external-wagner/ContourLinearization.lean), [ContourProjection](external-wagner/ContourProjection.lean) |
+| Closed traversal, child ordering, and placement in the drawing | [ContourTransitions](external-wagner/ContourTransitions.lean), [EulerTreeCut](external-wagner/EulerTreeCut.lean), [EulerTreeIntervals](external-wagner/EulerTreeIntervals.lean), [ContourExtraction](external-wagner/ContourExtraction.lean) |
+| Short certificates and verifier correctness | [PlanarFromDrawing](PlanarFromDrawing.lean), [RotationDegree](external-wagner/RotationDegree.lean), [TourAssembly](TourAssembly.lean), [UnifiedK5](external-wagner/UnifiedK5.lean) |
 
-`Manuscript.tex` متن مقاله است. گزارش ساخت محدودهٔ اثبات ماشینی را مشخص می‌کند. این نسخه گزارش داوری مستقل ندارد.
+## AI assistance
+
+The project used ChatGPT by [OpenAI](https://github.com/openai) to review the written argument, develop the Lean proofs, and run verification checks.
