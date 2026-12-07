@@ -1,6 +1,6 @@
 # Logarithmic Proof-Labeling for K₅-Minor-Free Graphs
 
-Contributors: **Iliya Ravesh** (corresponding contributor) and **[Ali Tavakoli](https://github.com/Alii-Tavakolii)**.
+Contributors: **Iliya Ravesh** and **[Ali Tavakoli](https://github.com/Alii-Tavakolii)**.
 
 This project proves that a single deterministic one-round verifier can certify that a finite simple graph has no K₅ minor. With unique, polynomially bounded vertex identifiers, every K₅-minor-free graph admits accepting certificates of `O(log(n + 1))` bits per vertex. If the graph contains a K₅ minor, at least one vertex rejects for every assignment of finite certificates. The formal statement also covers disconnected and empty graphs.
 
